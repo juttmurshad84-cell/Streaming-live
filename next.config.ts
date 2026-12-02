@@ -6,6 +6,8 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Avatar + banner can be 5 MB each; Next.js defaults to a 1 MB Server Action body.
+  experimental: { serverActions: { bodySizeLimit: "12mb" } },
   images: {
     // Thumbnails are served from Supabase Storage, Cloudflare Stream and
     // TheSportsDB (team badges). Add further hosts here deliberately.

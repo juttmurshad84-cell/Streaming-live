@@ -89,11 +89,10 @@ export default async function HomePage() {
         {upcoming.items.length ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{upcoming.items.map((m) => <MatchCard key={m.id} match={m} reminder={{ enabled: Boolean(user), set: reminders.has(m.id) }} />)}</div>
         ) : (
-          <EmptyState icon={<CalendarIcon />} title="No upcoming matches yet" description="Fixtures appear here after the sports-data sync runs. Streamers can also schedule their own events." />
+          <PublicFeedSection title="" mode="upcoming" limit={6} />
         )}
       </Section>
 
-      {!upcoming.items.length && <PublicFeedSection title="More fixtures from the public sports feed" mode="upcoming" limit={6} />}
 
       <Section id="latest-videos" title="Latest videos" href="/videos">
         {videos.items.length ? (

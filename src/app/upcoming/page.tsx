@@ -31,7 +31,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
       {res.items.length ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{res.items.map((m) => <MatchCard key={m.id} match={m} reminder={{ enabled: Boolean(user), set: reminders.has(m.id) }} />)}</div>
       ) : (
-        <EmptyState icon={<CalendarIcon />} title="No matches found" description="Try different filters. Match data appears after the sports-data sync has run." />
+        <p className="card p-4 text-sm text-muted">No imported fixtures match these filters. Verified public-feed fixtures are shown below when available.</p>
       )}
       <section className="mt-8 space-y-4"><h2 className="text-xl font-bold">Upcoming from league scoreboards</h2><div className="flex flex-wrap gap-2">{(["premier-league","nba","nhl","la-liga","nfl","mlb"] as const).map(k=><Link key={k} href={`/upcoming?league=${k}`} className={k===league?"btn-primary btn-sm":"btn-secondary btn-sm"}>{LEAGUES[k].label}</Link>)}</div><EspnLiveBoard league={league} date={tomorrow} initial={sourceMatches}/></section>
       <PublicFeedSection sport={filters.sport || undefined} title="More verified fixtures · Public sports feed" mode="upcoming" limit={12} />

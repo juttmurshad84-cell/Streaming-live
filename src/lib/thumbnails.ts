@@ -2,7 +2,7 @@ import "server-only";
 import crypto from "node:crypto";
 import { ImageError, MAX_IMAGE_BYTES, processAvatar, processBanner, processThumbnail } from "@/lib/images";
 import { safeFetch, UnsafeUrlError } from "@/lib/security/safe-fetch";
-import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient, createSupabaseServerClient } from "@/lib/supabase/server";
 
 export class ThumbnailError extends Error {}
 
@@ -54,14 +54,41 @@ export async function thumbnailFromForm(fd: FormData, ownerId: string, fx: numbe
   return null;
 }
 
+/**
+ * Profile images must use the signed-in user (Supabase Storage RLS). A
+ * service-role key is intentionally NOT required. The 0002 migration provides
+ * insert permissions for the owner folder in the public thumbnails bucket.
+ * Both file and HTTPS URL are supported; uploaded files take priority.
+ */
 export async function storeProfileImage(fd: FormData, field: "avatar" | "banner", ownerId: string): Promise<string | null> {
   const file = fd.get(field);
-  if (!(file instanceof File) || file.size === 0) return null;
+  const fromUrl = fd.get(`${field}_url`);
+  const url = typeof fromUrl === "string" ? fromUrl.trim() : "";
+  const hasFile = file instanceof File && file.size > 0;
+  if (!hasFile && !url) return null;
   try {
-    const buf = Buffer.from(await file.arrayBuffer());
-    return await upload(ownerId, field === "avatar" ? await processAvatar(buf) : await processBanner(buf), field);
+    const original = hasFile
+      ? (file.size <= MAX_IMAGE_BYTES
+          ? Buffer.from(await file.arrayBuffer())
+          : (() => { throw new ThumbnailError("Images must be 5 MB or smaller."); })())
+      : await fetchImageBuffer(url);
+    const processed = field === "avatar" ? await processAvatar(original) : await processBanner(original);
+    const db = await createSupabaseServerClient();
+    if (!db) throw new ThumbnailError("Supabase is not configured. Please contact the administrator.");
+    const { data: { user }, error: authError } = await db.auth.getUser();
+    if (authError || !user || user.id !== ownerId) throw new ThumbnailError("Please sign in again before uploading an image.");
+    const path = `${ownerId}/${field}-${crypto.randomUUID()}.webp`;
+    const { error } = await db.storage.from("thumbnails").upload(path, processed, {
+      contentType: "image/webp", cacheControl: "31536000", upsert: false,
+    });
+    if (error) {
+      if (/bucket not found|not found/i.test(error.message)) throw new ThumbnailError("Profile image storage bucket is missing. Run Supabase migration 0002_storage_realtime.sql.");
+      if (/policy|permission|unauthorized|security/i.test(error.message)) throw new ThumbnailError("Storage permission denied. Check the thumbnails owner-insert policy in Supabase.");
+      throw new ThumbnailError(`Profile image upload failed: ${error.message}`);
+    }
+    return db.storage.from("thumbnails").getPublicUrl(path).data.publicUrl;
   } catch (e) {
     if (e instanceof ImageError || e instanceof ThumbnailError) throw new ThumbnailError(e.message);
-    throw e;
+    throw new ThumbnailError("Couldn't process or upload this image. Use PNG, JPG or WebP (under 5 MB).");
   }
 }

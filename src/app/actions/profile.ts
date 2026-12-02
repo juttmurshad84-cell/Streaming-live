@@ -23,14 +23,18 @@ export async function updateProfileAction(_p: ActionState, fd: FormData): Promis
       const avatar = await storeProfileImage(fd, "avatar", user.id);
       const banner = await storeProfileImage(fd, "banner", user.id);
       if (avatar) patch.avatar_url = avatar;
+      else if (bool(fd, "remove_avatar")) patch.avatar_url = null;
       if (banner) patch.banner_url = banner;
+      else if (bool(fd, "remove_banner")) patch.banner_url = null;
     } catch (e) {
       return fail(errMessage(e));
     }
-    const { error } = await db.from("profiles").update(patch).eq("id", user.id);
-    if (error) return fail("Could not save your profile.");
+    const { data: saved, error } = await db.from("profiles").update(patch).eq("id", user.id).select("id").maybeSingle();
+    if (error) return fail(`Could not save your profile: ${error.message}`);
+    if (!saved) return fail("Profile update was blocked by database permissions. Check profiles RLS policies.");
     revalidatePath(`/streamer/${user.profile.username}`);
     revalidatePath("/settings");
+    revalidatePath("/", "layout");
     return done("Profile updated.");
   });
 }

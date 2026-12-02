@@ -4,7 +4,7 @@ import { updateEmailAction, updateNotificationPrefsAction, updateProfileAction }
 import { PageHeader } from "@/components/blocks";
 import { StreamerOptIn } from "@/components/StreamerOptIn";
 import { ActionForm, Checkbox, SubmitButton, TextArea, TextField } from "@/components/forms";
-import { Avatar } from "@/components/media";
+import { ProfileImageEditor } from "@/components/ProfileImageEditor";
 import { requireUser, hasRole } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Settings", robots: { index: false } };
@@ -20,8 +20,8 @@ export default async function SettingsPage() {
         <section className="card p-5 sm:p-6" aria-labelledby="s-profile">
           <h2 id="s-profile" className="mb-4 text-lg font-semibold">Profile</h2>
           <ActionForm action={updateProfileAction} encType="multipart/form-data" className="space-y-4">
-            <div className="flex items-center gap-4"><Avatar src={p.avatar_url} name={p.display_name} size={64} /><div className="flex-1"><label htmlFor="avatar" className="label">Avatar</label><input id="avatar" name="avatar" type="file" accept="image/png,image/jpeg,image/webp" className="input py-2 text-xs" /></div></div>
-            <div><label htmlFor="banner" className="label">Channel banner</label><input id="banner" name="banner" type="file" accept="image/png,image/jpeg,image/webp" className="input py-2 text-xs" /><p className="hint">PNG, JPEG or WebP up to 5 MB. Images are re-encoded and stripped of metadata.</p></div>
+            <p className="text-sm text-muted">Choose your own profile photo and cover banner. Images appear on your channel and next to your streams after saving.</p>
+            <ProfileImageEditor avatar={p.avatar_url} banner={p.banner_url} />
             <TextField name="display_name" label="Display name" defaultValue={p.display_name} required maxLength={60} />
             <div><span className="label">Username</span><p className="text-sm text-muted">@{p.username} <span className="text-xs">(cannot be changed)</span></p></div>
             <TextArea name="bio" label="Bio" defaultValue={p.bio} rows={3} maxLength={500} />

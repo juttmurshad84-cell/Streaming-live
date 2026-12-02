@@ -86,3 +86,37 @@ export async function getFootballStandings(): Promise<FeedStanding[]> {
   const j=await providerJson<{table?:FeedStanding[]|null}>("lookuptable",{l:"4328"},3600);
   return j?.table??[];
 }
+
+
+/**
+ * Wider genuine fixture fallback for the homepage and /upcoming page.
+ * The free TheSportsDB key returns only ONE upcoming event per league and
+ * THREE events per day. We merge both feeds and never generate fake games.
+ */
+const NEXT_LEAGUES = [
+  {id:"4328", sportSlug:"football"}, // English Premier League
+  {id:"4335", sportSlug:"football"}, // La Liga
+  {id:"4331", sportSlug:"football"}, // Bundesliga
+  {id:"4332", sportSlug:"football"}, // Serie A
+  {id:"4334", sportSlug:"football"}, // Ligue 1
+  {id:"4387", sportSlug:"basketball"}, // NBA
+] as const;
+export async function getUpcomingFeed(limit=9, sport?: string): Promise<FeedMatch[]> {
+  const selected = NEXT_LEAGUES.filter(l=>!sport || l.sportSlug === sport);
+  const [calendar, ...leagueEvents] = await Promise.all([
+    getPublicMatches({sport,mode:"upcoming",limit:24}),
+    ...selected.map(async l => {
+      const j=await providerJson<{events?:ProviderEvent[]|null}>("eventsnextleague",{id:l.id},900);
+      return (j?.events??[]).flatMap(raw=>{
+        const ev=normalizeEvent(raw);
+        return ev ? [{...ev,sportSlug:l.sportSlug,providerName:"TheSportsDB"} as FeedMatch] : [];
+      });
+    }),
+  ]);
+  const now = Date.now();
+  const byId = new Map<string,FeedMatch>();
+  for(const m of [...calendar,...leagueEvents.flat()]) {
+    if(m.status === "scheduled" && Date.parse(m.startsAt) >= now - 3 * 60 * 60 * 1000) byId.set(m.externalId,m);
+  }
+  return [...byId.values()].sort((a,b)=>a.startsAt.localeCompare(b.startsAt)).slice(0,limit);
+}
