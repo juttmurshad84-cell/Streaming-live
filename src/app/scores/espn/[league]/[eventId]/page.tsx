@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { validLeague, LEAGUES, matchSummary, asObject, asArray, asText } from "@/lib/sports/espn";
 import { flagForCountry } from "@/lib/country-flags";
+import { EspnMatchLiveStatus, type MatchLiveStatus } from "@/components/EspnMatchLiveStatus";
 export const dynamic="force-dynamic";
 export default async function MatchDetails({params}:{params:Promise<{league:string;eventId:string}>}){
  const {league,eventId}=await params;if(!validLeague(league)||!/^\d{1,14}$/.test(eventId))notFound();
@@ -15,10 +16,13 @@ export default async function MatchDetails({params}:{params:Promise<{league:stri
   const stat=asObject(raw);return asArray(stat.athletes).map(item=>({team:asText(asObject(group.team).displayName),player:asObject(item),labels:asArray(stat.labels),keys:asArray(stat.keys)}));
  }));
  const detail=asObject(data.gameInfo),venue=asObject(detail.venue);
- const score=(v:Record<string,unknown>)=>asText(v.score)||"—";
+ const rawState=asText(st.state).toLowerCase(),statusName=asText(st.name).toLowerCase();
+ const state:MatchLiveStatus["state"]=statusName.includes("postpon")||statusName.includes("cancel")?"postponed":rawState==="in"?"live":rawState==="post"?"final":"scheduled";
+ const getScore=(v:Record<string,unknown>)=>v.score===undefined||v.score===null||v.score===""?null:asText(v.score);
+ const initial:MatchLiveStatus={state,statusText:asText(st.shortDetail||st.detail||st.description||st.name),period:asText(status.period),clock:asText(status.displayClock),homeScore:getScore(home),awayScore:getScore(away)};
  return <div className="container-page space-y-7 py-8">
   <header className="card p-6 text-center sm:p-8"><Link href={`/leagues/${league}`} className="text-xs uppercase tracking-widest text-accent">{LEAGUES[league].label}</Link><p className="mt-2 text-xs text-muted">{asText(st.detail||st.description||st.name)||"Match details"}</p>
-   <div className="mt-7 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4"><Link href={ht.id?`/teams/${league}/${asText(ht.id)}`:`/leagues/${league}`} className="space-y-3 text-center hover:text-accent">{ht.logo?<img src={asText(ht.logo)} alt="" className="mx-auto h-14 w-14 object-contain"/>:null}<h1 className="text-base font-bold sm:text-xl">{flagForCountry(asText(asObject(ht.country).name||ht.country))} {asText(ht.displayName||ht.name)||"Home"}</h1></Link><div className="whitespace-nowrap text-xl font-extrabold sm:text-4xl">{score(home)} – {score(away)}</div><Link href={at.id?`/teams/${league}/${asText(at.id)}`:`/leagues/${league}`} className="space-y-3 text-center hover:text-accent">{at.logo?<img src={asText(at.logo)} alt="" className="mx-auto h-14 w-14 object-contain"/>:null}<h2 className="text-base font-bold sm:text-xl">{flagForCountry(asText(asObject(at.country).name||at.country))} {asText(at.displayName||at.name)||"Away"}</h2></Link></div>
+   <div className="mt-7 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4"><Link href={ht.id?`/teams/${league}/${asText(ht.id)}`:`/leagues/${league}`} className="space-y-3 text-center hover:text-accent">{ht.logo?<img src={asText(ht.logo)} alt="" className="mx-auto h-14 w-14 object-contain"/>:null}<h1 className="text-base font-bold sm:text-xl">{flagForCountry(asText(asObject(ht.country).name||ht.country))} {asText(ht.displayName||ht.name)||"Home"}</h1></Link><EspnMatchLiveStatus league={league} eventId={eventId} initial={initial} /><Link href={at.id?`/teams/${league}/${asText(at.id)}`:`/leagues/${league}`} className="space-y-3 text-center hover:text-accent">{at.logo?<img src={asText(at.logo)} alt="" className="mx-auto h-14 w-14 object-contain"/>:null}<h2 className="text-base font-bold sm:text-xl">{flagForCountry(asText(asObject(at.country).name||at.country))} {asText(at.displayName||at.name)||"Away"}</h2></Link></div>
    <p className="mt-4 text-xs text-muted">{asText(venue.fullName)||"Venue not listed"} · Source-reported score, which may be delayed.</p><Link href={`/watch-match/${league}/${eventId}`} className="btn-primary mt-5 inline-flex">Watch on ArenaLive · Coming Soon</Link>
   </header>
   <section className="grid gap-5 lg:grid-cols-2"><div className="card overflow-hidden"><div className="border-b border-line p-5"><h2 className="text-lg font-bold">Team match stats</h2></div>

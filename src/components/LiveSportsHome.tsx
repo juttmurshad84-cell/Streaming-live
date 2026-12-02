@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { scoreboard, todayKey, type LeagueKey } from "@/lib/sports/espn";
-import { flagForCountry } from "@/lib/country-flags";
-const leagues:LeagueKey[]=["nba","nhl","premier-league","la-liga","nfl"];
-export async function LiveSportsHome(){
- const reports=await Promise.all(leagues.map(l=>scoreboard(l,todayKey())));
- const events=reports.flat(); const showing=[...events.filter(m=>m.state==="live"),...events.filter(m=>m.state==="scheduled"),...events.filter(m=>m.state==="final")].slice(0,6);
- return <section className="mt-9 space-y-4"><div className="flex items-center justify-between gap-3"><h2 className="text-xl font-bold sm:text-2xl">Live scores & match centre</h2><Link href="/scores" className="text-sm font-semibold text-accent">All scores →</Link></div><p className="text-xs text-muted">Reported scores from unofficial ESPN website data. Live status is shown only when explicitly reported by the source; refresh Match Centre for updates.</p>
- {showing.length?<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{showing.map(m=><div key={`${m.league}-${m.id}`} className="card p-4"><div className="flex items-center justify-between gap-2 text-xs"><span className="text-muted">{m.leagueName}</span><span className={m.state==="live"?"font-bold text-red-300":"text-muted"}>{m.state==="live"?"● LIVE":m.state==="final"?"FINAL":"SCHEDULED"}</span></div><Link className="mt-3 block hover:text-accent" href={`/scores/espn/${m.league}/${m.id}`}><div className="flex items-center justify-between gap-2 text-sm"><span className="flex min-w-0 items-center gap-1.5 truncate font-medium">{m.home.logo && <img src={m.home.logo} alt="" loading="lazy" className="h-6 w-6 shrink-0 object-contain" />}{flagForCountry(m.home.country ?? m.home.name)}<span className="truncate">{m.home.short}</span></span><span className="whitespace-nowrap font-bold tabular-nums">{m.homeScore!=null&&m.awayScore!=null?`${m.homeScore} : ${m.awayScore}`:"vs"}</span><span className="flex min-w-0 items-center justify-end gap-1.5 truncate text-right font-medium"><span className="truncate">{m.away.short}</span>{flagForCountry(m.away.country ?? m.away.name)}{m.away.logo && <img src={m.away.logo} alt="" loading="lazy" className="h-6 w-6 shrink-0 object-contain" />}</span></div></Link><Link className="mt-3 inline-block text-xs text-accent hover:underline" href={`/watch-match/${m.league}/${m.id}`}>Watch Stream · Coming Soon</Link></div>)}</div>:<div className="card p-5 text-sm text-muted">No verified match data returned for these selected leagues today. Explore all leagues and dates in the Match Centre.</div>}
- </section>;
+import { LiveSportsHomeClient } from "@/components/LiveSportsHomeClient";
+
+const leagues: LeagueKey[] = ["nba", "nhl", "premier-league", "la-liga", "nfl"];
+export async function LiveSportsHome() {
+  const reports = await Promise.all(leagues.map(l => scoreboard(l, todayKey())));
+  return <section className="mt-9 space-y-4">
+    <div className="flex items-center justify-between gap-3"><h2 className="text-xl font-bold sm:text-2xl">Live scores & match centre</h2><Link href="/scores" className="text-sm font-semibold text-accent">All scores →</Link></div>
+    <LiveSportsHomeClient initial={reports.flat()} leagues={leagues} />
+  </section>;
 }

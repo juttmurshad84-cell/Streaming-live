@@ -55,7 +55,7 @@ const t=(raw:unknown):EspnTeam=>{
 };
 export async function scoreboard(league:LeagueKey, date?:string):Promise<EspnMatch[]>{
  const query=date && /^\d{8}$/.test(date)?`?dates=${date}&limit=100`:"?limit=100";
- const data=await getJSON<J>(`${base(league)}/scoreboard${query}`, date?45:45);
+ const data=await getJSON<J>(`${base(league)}/scoreboard${query}`, 15);
  return arr(obj(data).events).flatMap(raw=>{
   const e=obj(raw),c=obj(arr(e.competitions)[0]),teams=arr(c.competitors).map(obj);
   const home=teams.find(x=>txt(x.homeAway)==="home"),away=teams.find(x=>txt(x.homeAway)==="away");
@@ -105,7 +105,7 @@ export async function teamRoster(league:LeagueKey,teamId:string){
 }
 export async function matchSummary(league:LeagueKey,id:string){
  if(!validID(id))return null;
- return getJSON<J>(`${base(league)}/summary?event=${id}`,90);
+ return getJSON<J>(`${base(league)}/summary?event=${id}`,15);
 }
 export async function athleteProfile(league:LeagueKey,id:string){
  if(!validID(id))return null;
