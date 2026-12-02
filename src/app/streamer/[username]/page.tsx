@@ -35,13 +35,19 @@ export default async function StreamerPage({ params }: Props) {
   const isSelf = user?.id === profile.id;
   return (
     <div>
-      <div className="relative h-36 w-full overflow-hidden bg-gradient-to-r from-primary/40 via-surface to-accent/20 sm:h-52">
-        {profile.banner_url && <img src={profile.banner_url} alt="" className="h-full w-full object-cover" />}
-        <div className="absolute inset-0 bg-gradient-to-t from-bg to-transparent" />
+      {/* Keep banner artwork visible in both themes. The old from-bg overlay washed it
+          out in light mode, and the positioned banner covered the overlapping avatar. */}
+      <div className="relative isolate h-44 w-full overflow-hidden bg-gradient-to-r from-[#0a1f46] via-[#214b8a] to-[#0a344d] sm:h-56 md:h-64">
+        {profile.banner_url && (
+          <img src={profile.banner_url} alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover object-center" />
+        )}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081427]/70 via-[#081427]/15 to-transparent" />
       </div>
-      <div className="container-page -mt-10 sm:-mt-12">
+      <div className="container-page relative z-10 -mt-12 sm:-mt-16">
         <div className="flex flex-wrap items-end gap-4">
-          <Avatar src={profile.avatar_url} name={profile.display_name} size={96} className="ring-4 ring-bg" />
+          <div className="relative z-20 shrink-0 rounded-full bg-bg p-1 shadow-lg shadow-black/20">
+            <Avatar src={profile.avatar_url} name={profile.display_name} size={96} />
+          </div>
           <div className="min-w-0 flex-1 pb-1">
             <h1 className="truncate text-2xl font-bold">{profile.display_name}</h1>
             <p className="text-sm text-muted">@{profile.username} · {formatCount(profile.follower_count) || 0} followers · Joined {formatDate(profile.created_at)}</p>
