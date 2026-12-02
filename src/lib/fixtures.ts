@@ -35,7 +35,7 @@ export const fxTeams: Team[] = [
   T("e", "Capital Kings", "CPK", "cricket"), T("f", "Coastal Strikers", "CST", "cricket"),
   T("g", "Redfield Rovers", "RFR", "football"), T("h", "Lakeside City", "LKC", "football"),
 ];
-const tl = (id: string) => { const t = fxTeams.find((x) => x.id === `fx-team-${id}`)!; return { id: t.id, name: t.name, short_name: t.short_name, logo_url: t.logo_url }; };
+const tl = (id: string) => { const t = fxTeams.find((x) => x.id === `fx-team-${id}`)!; return { id: t.id, name: t.name, short_name: t.short_name, logo_url: t.logo_url, country: t.country }; };
 
 const M = (id: string, sport: string, c: number, h: string, a: string, status: Match["status"], startOffset: number, hs: number | null, as: number | null, period: string | null): Match => ({
   id: `fx-match-${id}`, sport_id: sp(sport).id, title: `${tl(h).name} vs ${tl(a).name}`, status, starts_at: iso(startOffset),
