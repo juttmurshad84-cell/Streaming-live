@@ -13,6 +13,7 @@ import { getMatch, listMatches, reminderSet } from "@/lib/data/matches";
 import { isFavorite } from "@/lib/data/profiles";
 import { listPublicStreams } from "@/lib/data/streams";
 import { formatDateTime } from "@/lib/format";
+import { MatchProbability } from "@/components/MatchIntelligence";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ matchId: string }> };
@@ -27,10 +28,11 @@ export default async function MatchPage({ params }: Props) {
   const match = await getMatch(matchId);
   if (!match) notFound();
   const user = await getCurrentUser();
-  const [streams, more, fav] = await Promise.all([
+  const [streams, more, fav, history] = await Promise.all([
     listPublicStreams({ matchId: match.id, pageSize: 8 }),
     listMatches({ sport: match.sport?.slug, competition: match.competition?.id, status: match.status === "finished" ? "completed" : "upcoming", pageSize: 4 }),
     isFavorite(user?.id ?? null, "match", match.id),
+    listMatches({ status: "completed", sport: match.sport?.slug, competition: match.competition?.id, pageSize: 180 }),
   ]);
   const others = more.items.filter((m) => m.id !== match.id).slice(0, 3);
   const reminders = await reminderSet(user?.id ?? null, [match.id]);
@@ -63,6 +65,7 @@ export default async function MatchPage({ params }: Props) {
       </div>
       <p className="mt-3 text-xs text-muted">{match.isFixture ? "Sample fixture — not real match data." : match.data_synced_at ? `Match data from ${match.provider ?? "the sports-data provider"}, last synced ${formatDateTime(match.data_synced_at)} UTC. Scores are not real-time on the free data tier.` : "Match data entered manually."}</p>
 
+      <MatchProbability match={match} recentMatches={history.items} />
       <Section title="Watch" className="pt-6">
         {streams.items.length ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{streams.items.map((s) => <StreamCard key={s.id} stream={s} />)}</div>

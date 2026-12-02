@@ -29,8 +29,8 @@ export async function syncSportsData(opts: { daysBack?: number; daysForward?: nu
 
   const { data: sports } = await db.from("sports_categories").select("id, slug, provider_sport_name").eq("is_active", true).not("provider_sport_name", "is", null);
   const days: string[] = [];
-  for (let d = -(opts.daysBack ?? 1); d <= (opts.daysForward ?? 2); d++) days.push(new Date(Date.now() + d * 864e5).toISOString().slice(0, 10));
-  const maxRequests = opts.maxRequests ?? 25; // stay under 30/minute on the free tier
+  for (let d = -(opts.daysBack ?? 1); d <= (opts.daysForward ?? 1); d++) days.push(new Date(Date.now() + d * 864e5).toISOString().slice(0, 10));
+  const maxRequests = opts.maxRequests ?? 29; // 9 mapped sports × 3 days = 27 requests; under 30/minute
 
   outer: for (const sport of sports ?? []) {
     summary.sports++;

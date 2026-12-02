@@ -2,7 +2,7 @@ import Link from "next/link";
 import { cn } from "@/lib/cn";
 import { formatCount, formatDateTime, formatDuration, languageName, liveDuration, timeAgo } from "@/lib/format";
 import type { Match, SportWithCounts, Stream, Video } from "@/lib/types";
-import { sportMeta } from "@/lib/sports-meta";
+import { SPORT_META, sportMeta } from "@/lib/sports-meta";
 import type { FeaturedStreamer } from "@/lib/data/profiles";
 import { Avatar, SportEmoji, StatusBadge, TeamLogo, Thumbnail } from "./media";
 import { Countdown } from "./Countdown";
@@ -93,15 +93,19 @@ export function MatchCard({ match, reminder }: { match: Match; reminder?: { enab
 
 export function SportCard({ sport }: { sport: SportWithCounts }) {
   const meta = sportMeta(sport.slug);
+  // Premium local artwork takes priority for the stock sport categories.
+  // A custom category can still use its admin-uploaded image.
+  const artwork = Object.prototype.hasOwnProperty.call(SPORT_META, sport.slug)
+    ? meta.image
+    : sport.image_url;
   return (
-    <Link href={`/sports/${sport.slug}`} className="group relative block overflow-hidden rounded-2xl border border-line">
-      <div className="relative aspect-[4/3] w-full" style={{ background: sport.image_url ? undefined : `linear-gradient(135deg, ${meta.from}, ${meta.to})` }}>
-        {sport.image_url && <img src={sport.image_url} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
-        <div className="absolute inset-0 opacity-25" style={{ backgroundImage: "repeating-linear-gradient(115deg, rgb(255 255 255 / .1) 0 2px, transparent 2px 24px)" }} />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-        <span className="absolute right-3 top-2 text-4xl transition-transform group-hover:scale-110" aria-hidden>{meta.emoji}</span>
+    <Link href={`/sports/${sport.slug}`} className="group relative block overflow-hidden rounded-2xl border border-line" aria-label={`Explore ${sport.name}`}>
+      <div className="relative aspect-[4/3] w-full" style={{ background: `linear-gradient(135deg, ${meta.from}, ${meta.to})` }}>
+        {artwork && <img src={artwork} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06]" />}
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/5" />
+        <span className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-xl border border-white/20 bg-black/30 text-xl backdrop-blur-sm" aria-hidden>{meta.emoji}</span>
         <div className="absolute inset-x-3 bottom-3">
-          <h3 className="text-base font-bold">{sport.name}</h3>
+          <h3 className="text-base font-bold text-white drop-shadow-sm">{sport.name}</h3>
           <p className="text-xs text-white/80">{sport.live_count > 0 && <span className="font-semibold text-red-300">{sport.live_count} live · </span>}{sport.total_count} {sport.total_count === 1 ? "event" : "events"}</p>
         </div>
       </div>
