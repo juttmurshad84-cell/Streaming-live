@@ -1,4 +1,4 @@
-import { PublicFeedSection } from "@/components/ProviderMatches";
+import { HomeUpcomingFixtures } from "@/components/HomeUpcomingFixtures";
 import { LiveSportsHome } from "@/components/LiveSportsHome";
 import { UpcomingStreamShowcase } from "@/components/UpcomingStreamShowcase";
 import Link from "next/link";
@@ -86,7 +86,7 @@ export default async function HomePage() {
       )}
 
       <Section id="upcoming" title="Upcoming matches" href="/upcoming">
-        <PublicFeedSection title="" mode="upcoming" limit={12} />
+        <HomeUpcomingFixtures hasLocal={upcoming.items.length > 0} />
         {upcoming.items.length ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{upcoming.items.map((m) => <MatchCard key={m.id} match={m} reminder={{ enabled: Boolean(user), set: reminders.has(m.id) }} />)}</div>
         ) : null}

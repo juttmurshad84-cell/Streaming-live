@@ -2,7 +2,7 @@ import { scoreboard, todayKey, LEAGUE_KEYS } from "./espn";
 import { normalizeEvent, type ProviderEvent } from "./thesportsdb";
 import { getPublicMatches, providerJson, type FeedMatch } from "./public-feed";
 
-async function nextLeagueCricket(): Promise<FeedMatch[]> {
+export async function nextLeagueCricket(): Promise<FeedMatch[]> {
   const directory = await providerJson<{countries?:{idLeague:string}[]|null}>("search_all_leagues",{s:"Cricket"},86400);
   const leagues = (directory?.countries || []).filter(l=>/^\d+$/.test(l.idLeague)).slice(0,6);
   const batches = await Promise.all(leagues.map(l=>providerJson<{events?:ProviderEvent[]}>("eventsnextleague",{id:l.idLeague},3600)));
