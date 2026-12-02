@@ -7,6 +7,21 @@ type Props = { kind: "stream" | "video"; id: string; title: string; poster?: str
 
 const frame = "relative aspect-video w-full overflow-hidden rounded-2xl border border-line bg-black";
 
+/** Regular YouTube embed supports normal YouTube sign-in flows better than the privacy-enhanced host.
+ * Keep this strictly on official YouTube origins and the canonical /embed/{id} path.
+ */
+function regularYouTubeEmbed(raw: string): string {
+  try {
+    const url = new URL(raw);
+    const hosts = new Set(["youtube-nocookie.com", "www.youtube-nocookie.com", "youtube.com", "www.youtube.com"]);
+    const video = url.pathname.match(/^\/embed\/([a-zA-Z0-9_-]{11})\/?$/);
+    if (url.protocol === "https:" && hosts.has(url.hostname.toLowerCase()) && video) {
+      return `https://www.youtube.com/embed/${video[1]}`;
+    }
+  } catch { /* Invalid link: backend source validation rejects it. */ }
+  return raw;
+}
+
 export function Player(props: Props) {
   // Remount (and so reset all state) whenever the content changes.
   return <PlayerInner key={`${props.kind}:${props.id}`} {...props} />;
@@ -61,10 +76,19 @@ function PlayerInner({ kind, id, title, poster, autoPlay = true }: Props) {
   switch (desc.kind) {
     case "offline": return <Message text={desc.message} poster={poster} onRetry={retry} />;
     case "youtube":
-    case "embed":
+      // Use YouTube's regular, first-party embed for Google sign-in compatibility.
+      // Only validated official YouTube URLs are accepted by this normalizer.
+      // YouTube can still require verification or refuse a video's embedding.
       return (
         <div className={frame}>
-          <iframe src={desc.kind === "youtube" ? desc.embedUrl : desc.url} title={title} className="absolute inset-0 h-full w-full" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" />
+          <iframe src={regularYouTubeEmbed(desc.embedUrl)} title={title} className="absolute inset-0 h-full w-full" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+        </div>
+      );
+    case "embed":
+      // Keep sandbox protection for third-party embedders.
+      return (
+        <div className={frame}>
+          <iframe src={desc.url} title={title} className="absolute inset-0 h-full w-full" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" />
         </div>
       );
     case "mp4":
