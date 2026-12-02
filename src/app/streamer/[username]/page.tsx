@@ -35,17 +35,16 @@ export default async function StreamerPage({ params }: Props) {
   const isSelf = user?.id === profile.id;
   return (
     <div>
-      {/* Keep banner artwork visible in both themes. The old from-bg overlay washed it
-          out in light mode, and the positioned banner covered the overlapping avatar. */}
+      {/* The gradient belongs to the lower edge of the banner only, never the avatar. */}
       <div className="relative isolate h-44 w-full overflow-hidden bg-gradient-to-r from-[#0a1f46] via-[#214b8a] to-[#0a344d] sm:h-56 md:h-64">
         {profile.banner_url && (
-          <img src={profile.banner_url} alt="" loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover object-center" />
+          <img src={profile.banner_url} alt="" loading="eager" decoding="async" className="absolute inset-0 z-0 h-full w-full object-cover object-center" />
         )}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081427]/70 via-[#081427]/15 to-transparent" />
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 bg-gradient-to-t from-[#081427]/65 via-[#081427]/15 to-transparent" />
       </div>
-      <div className="container-page relative z-10 -mt-12 sm:-mt-16">
+      <div className="container-page relative z-20 -mt-12 sm:-mt-16">
         <div className="flex flex-wrap items-end gap-4">
-          <div className="relative z-20 shrink-0 rounded-full bg-bg p-1 shadow-lg shadow-black/20">
+          <div className="relative z-30 shrink-0 isolate rounded-full bg-bg p-1 shadow-lg shadow-black/20">
             <Avatar src={profile.avatar_url} name={profile.display_name} size={96} />
           </div>
           <div className="min-w-0 flex-1 pb-1">
