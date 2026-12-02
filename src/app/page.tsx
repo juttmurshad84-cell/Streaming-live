@@ -86,11 +86,10 @@ export default async function HomePage() {
       )}
 
       <Section id="upcoming" title="Upcoming matches" href="/upcoming">
+        <PublicFeedSection title="" mode="upcoming" limit={12} />
         {upcoming.items.length ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{upcoming.items.map((m) => <MatchCard key={m.id} match={m} reminder={{ enabled: Boolean(user), set: reminders.has(m.id) }} />)}</div>
-        ) : (
-          <PublicFeedSection title="" mode="upcoming" limit={6} />
-        )}
+        ) : null}
       </Section>
 
 

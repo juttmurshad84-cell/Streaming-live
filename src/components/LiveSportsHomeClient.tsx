@@ -2,9 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import type { EspnMatch, LeagueKey } from "@/lib/sports/espn";
+import type { EspnMatch } from "@/lib/sports/espn";
 import { TeamCountryFlag } from "@/components/TeamCountryFlag";
 import { LiveMatchClock } from "@/components/LiveMatchClock";
+
+import type { FeedMatch } from "@/lib/sports/public-feed";
+import { mixSports } from "@/lib/sports/match-order";
+import { ProviderMatchCards } from "./ProviderMatchCards";
 
 function MiniCard({ m }: { m: EspnMatch }) {
   return <div className="card p-4">
@@ -16,11 +20,13 @@ function MiniCard({ m }: { m: EspnMatch }) {
         <span className="flex min-w-0 items-center justify-end gap-1.5 truncate text-right font-medium"><TeamCountryFlag country={m.away.country} teamName={m.away.name} league={m.league} /><span className="truncate">{m.away.short}</span>{m.away.logo && <img src={m.away.logo} alt="" loading="lazy" className="h-6 w-6 shrink-0 object-contain" />}</span>
       </div>
     </Link>
+    {m.result && <p className="mt-2 text-sm font-semibold text-accent">{m.result}</p>}
     <Link className="mt-3 inline-block text-xs text-accent hover:underline" href={`/watch-match/${m.league}/${m.id}`}>Watch Stream · Coming Soon</Link>
   </div>;
 }
 
-export function LiveSportsHomeClient({ initial, leagues }: { initial: EspnMatch[]; leagues: LeagueKey[] }) {
+export function LiveSportsHomeClient({ initial, initialFeed }: { initial: EspnMatch[]; initialFeed: FeedMatch[] }) {
+  const [feed,setFeed] = useState(initialFeed);
   const [events, setEvents] = useState(initial);
   const [checked, setChecked] = useState("");
   const [error, setError] = useState(false);
@@ -32,12 +38,12 @@ export function LiveSportsHomeClient({ initial, leagues }: { initial: EspnMatch[
       if (!active || busy || document.visibilityState !== "visible") return;
       busy = true;
       try {
-        const date = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-        const res = await fetch(`/api/sports/scoreboards?leagues=${encodeURIComponent(leagues.join(","))}&date=${date}`, { cache: "no-store", signal: controller.signal });
+        
+        const res = await fetch("/api/sports/mixed", { cache: "no-store", signal: controller.signal });
         if (!res.ok) throw new Error("Sports feed unavailable");
-        const payload = await res.json() as { events?: EspnMatch[]; updatedAt?: string };
+        const payload = await res.json() as { events?: EspnMatch[]; feed: FeedMatch[]; updatedAt?: string };
         if (!Array.isArray(payload.events)) throw new Error("Invalid response");
-        if (active) { setEvents(payload.events); setChecked(payload.updatedAt || ""); setError(false); }
+        if (active) { setEvents(payload.events); setFeed(payload.feed); setChecked(payload.updatedAt || ""); setError(false); }
       } catch { if (active && !controller.signal.aborted) setError(true); }
       finally { busy = false; }
     }
@@ -48,15 +54,19 @@ export function LiveSportsHomeClient({ initial, leagues }: { initial: EspnMatch[
     window.addEventListener("focus", onWake);
     window.addEventListener("online", onWake);
     return () => { active = false; controller.abort(); window.clearInterval(timer); document.removeEventListener("visibilitychange", onWake); window.removeEventListener("focus", onWake); window.removeEventListener("online", onWake); };
-  }, [leagues]);
+  }, []);
 
-  const showing = [
-    ...events.filter(m => m.state === "live"),
-    ...events.filter(m => m.state === "scheduled"),
-    ...events.filter(m => m.state === "final"),
-  ].slice(0, 6);
+  const espn = events.filter(m => m.state === "live" || m.state === "final");
+  const signature = (sport:string, day:string, a:string, b:string) =>
+    [sport,day.slice(0,10),...[a,b].map(n=>n.trim().toLowerCase()).sort()].join("|");
+  const covered = new Set(espn.map(m=>signature(m.sport || "other",m.date,m.home.name,m.away.name)));
+  const cards = [
+    ...espn.map(m => ({sport:m.sport || "other", live:m.state === "live", key:m.league+m.id, card:<MiniCard m={m} />})),
+    ...feed.filter(m => !covered.has(signature(m.sportSlug,m.startsAt,m.home?.name || "",m.away?.name || ""))).map(m => ({sport:m.sportSlug, live:m.status === "live", key:"db"+m.externalId, card:<ProviderMatchCards events={[m]} single />})),
+  ].sort((a,b) => Number(b.live)-Number(a.live));
+  const showing = mixSports(cards, c => c.sport, Math.max(6,new Set(cards.map(c=>c.sport)).size));
   return <>
-    <p className="text-xs text-muted">Reported scores from unofficial ESPN website data · Auto-checks about every 25s while tab is active{checked ? ` · Last checked ${new Date(checked).toLocaleTimeString()}` : ""}{error ? " · Connection unavailable; showing last known scores" : ""}. ~ soccer clock seconds are estimates, not official.</p>
-    {showing.length ? <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{showing.map(m => <MiniCard key={`${m.league}-${m.id}`} m={m} />)}</div> : <div className="card p-5 text-sm text-muted">No verified match data returned for these selected leagues today. Explore all leagues and dates in the Match Centre.</div>}
+    <p className="text-xs text-muted">ESPN and TheSportsDB · Today (UTC) · Auto-checks about every 25s while tab is active{checked ? ` · Last checked ${new Date(checked).toLocaleTimeString()}` : ""}{error ? " · Connection unavailable; showing last known scores" : ""}. ~ soccer clock seconds are estimates, not official.</p>
+    {showing.length ? <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{showing.map(c => <div key={c.key}>{c.card}</div>)}</div> : <div className="card p-5 text-sm text-muted">No verified match data returned for these selected leagues today. Explore all leagues and dates in the Match Centre.</div>}
   </>;
 }

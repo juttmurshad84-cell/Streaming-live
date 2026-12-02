@@ -22,7 +22,7 @@ function EventCard({ m }: { m: EspnMatch }) {
           <p className="line-clamp-2 text-sm font-semibold"><span className="inline-flex max-w-full items-center justify-center gap-1.5"><span>{m.away.short}</span><TeamCountryFlag country={m.away.country} teamName={m.away.name} league={m.league} /></span></p><p className="text-xs text-muted">{m.away.record || ""}</p></div>
       </div>
     </Link>
-    <div className="flex items-center justify-between gap-2 border-t border-line pt-3 text-xs"><span className="truncate text-muted">{m.statusText}</span><Link href={`/watch-match/${m.league}/${m.id}`} className="shrink-0 rounded-lg bg-primary/20 px-3 py-2 font-semibold text-accent hover:bg-primary/30">Watch stream · Soon</Link></div>
+    <div className="flex items-center justify-between gap-2 border-t border-line pt-3 text-xs"><span className="truncate text-muted">{m.result || m.statusText}</span><Link href={`/watch-match/${m.league}/${m.id}`} className="shrink-0 rounded-lg bg-primary/20 px-3 py-2 font-semibold text-accent hover:bg-primary/30">Watch stream · Soon</Link></div>
   </article>;
 }
 

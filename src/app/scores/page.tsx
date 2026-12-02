@@ -1,3 +1,4 @@
+import { LiveSportsHome } from "@/components/LiveSportsHome";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { scoreboard, todayKey, LEAGUES, LEAGUE_KEYS, validLeague } from "@/lib/sports/espn";
@@ -13,6 +14,7 @@ export default async function ScoresPage({searchParams}:{searchParams:Promise<{l
  const dates=[-1,0,1,2,3].map(offset=>({key:todayKey(offset),label:offset===0?"Today":offset===-1?"Yesterday":offset===1?"Tomorrow":new Date(Date.now()+offset*86400000).toLocaleDateString("en-GB",{month:"short",day:"numeric"})}));
  return <div className="container-page space-y-7 py-8">
   <div className="card p-6 sm:p-8"><p className="text-xs font-semibold uppercase tracking-widest text-accent">ArenaLive · Match Centre</p><h1 className="mt-2 text-3xl font-bold sm:text-4xl">Live scores, standings & player stats</h1><p className="mt-2 text-sm text-muted">Choose a league to see source-reported results, team rosters and players. This public ESPN website feed is unofficial and not a guaranteed licensed live-score service.</p><div className="mt-4 flex flex-wrap gap-3"><Link className="btn-secondary btn-sm" href={`/leagues/${league}`}>Full league standings & teams</Link><Link className="btn-secondary btn-sm" href="/pubg-mobile">PUBG Mobile · PMGC 2026</Link></div></div>
+  {!q.league && date === todayKey() && <LiveSportsHome />}
   <nav aria-label="Leagues" className="flex flex-wrap gap-2">{LEAGUE_KEYS.map(k=><Link key={k} href={`/scores?league=${k}&date=${date}`} className={k===league?"btn-primary btn-sm":"btn-secondary btn-sm"}>{LEAGUES[k].label}</Link>)}</nav>
   <nav aria-label="Match days" className="flex flex-wrap gap-2">{dates.map(d=><Link key={d.key} href={`/scores?league=${league}&date=${d.key}`} className={d.key===date?"chip border border-accent text-accent":"chip"}>{d.label}</Link>)}</nav>
   <EspnLiveBoard league={league} date={date} initial={events}/>
