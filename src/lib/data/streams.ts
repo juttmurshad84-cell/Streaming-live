@@ -2,6 +2,7 @@ import "server-only";
 import { canViewStream, type Viewer } from "@/lib/access";
 import { fxStreams } from "@/lib/fixtures";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { errMessage, logger } from "@/lib/log";
 import type { Page, Stream } from "@/lib/types";
 import { clampPage, fixtureMode, likePattern, pageOf, PAGE_SIZE, readDb, slicePage, STREAM_SELECT, viewerCounts } from "./helpers";
 import { getSportBySlug } from "./sports";
@@ -91,8 +92,29 @@ export async function listTrendingStreams(limit = 6): Promise<Stream[]> {
 export async function getStreamForViewer(id: string, viewer: Viewer): Promise<Stream | null> {
   if (fixtureMode()) return fxStreams.find((s) => s.id === id) ?? null;
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const db = createSupabaseAdminClient() ?? (await readDb())!;
-  const { data } = await db.from("streams").select(STREAM_SELECT).eq("id", id).maybeSingle();
+  // Use the same signed-in, cookie-bound connection that the edit page uses.
+  // Previously an available service key was always preferred, and a failed
+  // admin query silently became a 404 even when the owner could edit the stream.
+  const db = (await readDb())!;
+  const primary = await db.from("streams").select(STREAM_SELECT).eq("id", id).maybeSingle();
+  if (primary.error) {
+    logger.warn("watch stream lookup failed", { streamId: id, source: "session", error: errMessage(primary.error) });
+  }
+  let data = primary.data;
+
+  // RLS deliberately hides unlisted streams from guests. The explicit-ID
+  // fallback may read them for shared links, but canViewStream below still
+  // authorizes every result before anything is returned.
+  if (!data) {
+    const admin = createSupabaseAdminClient();
+    if (admin) {
+      const fallback = await admin.from("streams").select(STREAM_SELECT).eq("id", id).maybeSingle();
+      if (fallback.error) {
+        logger.warn("watch stream lookup failed", { streamId: id, source: "admin", error: errMessage(fallback.error) });
+      }
+      data = fallback.data;
+    }
+  }
   if (!data) return null;
   const s = data as unknown as Stream;
   if (!canViewStream(s, viewer)) return null;
