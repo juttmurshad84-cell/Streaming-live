@@ -95,3 +95,39 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 .live-dot { animation: pulse-live 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .skeleton::after, .live-dot { animation: none; } html { scroll-behavior: auto; } }
 .scrollbar-thin { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; }
+
+/* 2026 visual refresh: system-safe, persisted light theme. Dark mode stays the default. */
+html[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #f5f8fe;
+  --color-surface: #eaf0f9;
+  --color-card: #ffffff;
+  --color-card-hover: #edf4ff;
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-accent: #075db1;
+  --color-live: #dc2626;
+  --color-fg: #132139;
+  --color-muted: #53657e;
+  --color-line: #dae4f1;
+  --shadow-card: 0 2px 4px rgb(14 42 85 / .025), 0 16px 34px -22px rgb(14 42 85 / .23);
+}
+html[data-theme="light"] body::before { background:radial-gradient(900px 400px at 10% -10%,rgb(37 99 235 / .055),transparent 60%); }
+html[data-theme="light"] .bg-bg\/85 { background-color:rgb(245 248 254 / .88); }
+html[data-theme="light"] .text-red-300, html[data-theme="light"] .text-red-400 { color:#b91c1c; }
+html[data-theme="light"] .text-green-400 { color:#138343; }
+html[data-theme="light"] .text-amber-300 { color:#986008; }
+html[data-theme="light"] .bg-primary\/20 { background-color:rgb(37 99 235 / .1); }
+/* Artwork-based heroes intentionally stay dark in both themes for readability. */
+.arena-hero { position:relative; isolation:isolate; background:#081324 url('/banners/arena-hero.webp') center center / cover no-repeat; }
+.arena-hero::before { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(4,13,31,.96) 0%,rgba(5,19,44,.92) 34%,rgba(4,16,40,.62) 60%,rgba(3,13,31,.2) 100%); }
+.arena-hero h1, .arena-hero p:not(.text-accent) { color:#fff; }
+.arena-hero .arena-hero-subtitle { color:#d1deee!important; }
+.arena-hero .btn-secondary { background:rgba(8,18,40,.52); border-color:rgba(255,255,255,.2); color:#fff; }
+.arena-category-banner { isolation:isolate; background:#101c31; }
+.arena-category-banner::after { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(4,13,31,.94) 0%,rgba(4,13,31,.74) 52%,rgba(4,13,31,.25) 100%); }
+.arena-category-banner h1 { color:white!important; }
+.arena-category-banner p:not(.text-accent) { color:#d1deee!important; }
+.arena-category-banner .chip { background:rgba(5,17,36,.53); border-color:rgba(255,255,255,.19); color:#f0f7ff; }
+.arena-category-banner .btn-secondary { background:rgba(8,20,40,.6); color:white; border-color:rgba(255,255,255,.24); }
+@media (max-width:640px) { .arena-hero::before { background:linear-gradient(90deg,rgba(4,13,31,.97),rgba(5,19,44,.87)); } .arena-category-banner::after { background:linear-gradient(90deg,rgba(4,13,31,.92),rgba(4,13,31,.7)); } }

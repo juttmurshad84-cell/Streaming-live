@@ -1,11 +1,12 @@
 import { PublicFeedSection } from "@/components/ProviderMatches";
 import { LiveSportsHome } from "@/components/LiveSportsHome";
+import { UpcomingStreamShowcase } from "@/components/UpcomingStreamShowcase";
 import Link from "next/link";
 import { hoursAgoIso } from "@/lib/time";
 import { EmptyState, Section } from "@/components/blocks";
 import { MatchCard, SportCard, StreamCard, StreamerCard, VideoCard } from "@/components/cards";
 import { StatusBadge, Thumbnail } from "@/components/media";
-import { CalendarIcon, LiveIcon, PlayIcon, VideoIcon } from "@/components/icons";
+import { CalendarIcon, PlayIcon, VideoIcon } from "@/components/icons";
 
 import { listMatches, reminderSet } from "@/lib/data/matches";
 import { listFeaturedStreamers } from "@/lib/data/profiles";
@@ -52,11 +53,10 @@ export default async function HomePage() {
             </div>
           </div>
         ) : (
-          <div className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-surface via-card to-surface p-8 sm:p-12">
-            <div className="absolute -right-10 -top-10 h-64 w-64 rounded-full bg-primary/20 blur-3xl" aria-hidden />
+          <div className="arena-hero relative overflow-hidden rounded-3xl border border-line p-8 shadow-card sm:p-12 lg:py-16">
             <p className="text-xs font-semibold uppercase tracking-widest text-accent">ArenaLive</p>
             <h1 className="mt-2 max-w-2xl text-3xl font-bold tracking-tight sm:text-5xl">Live sports, fixtures and replays in one place.</h1>
-            <p className="mt-3 max-w-xl text-muted">Nothing is live right now. {nextMatch ? <>Next up: <strong className="text-fg">{nextMatch.title}</strong> — {formatDateTime(nextMatch.starts_at)} UTC.</> : "Check back soon, or browse replays below."}</p>
+            <p className="arena-hero-subtitle mt-3 max-w-xl text-muted">Nothing is live right now. {nextMatch ? <>Next up: <strong className="text-fg">{nextMatch.title}</strong> — {formatDateTime(nextMatch.starts_at)} UTC.</> : "Check back soon, or browse replays below."}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               {nextMatch ? <Link href={`/matches/${nextMatch.id}`} className="btn-primary"><CalendarIcon width={18} height={18} />View next match</Link> : <Link href="/upcoming" className="btn-primary"><CalendarIcon width={18} height={18} />Upcoming fixtures</Link>}
               <Link href="/videos" className="btn-secondary"><VideoIcon width={18} height={18} />Browse replays</Link>
@@ -66,10 +66,10 @@ export default async function HomePage() {
       </section>
 
       <Section id="live-now" title="Live now" href="/live">
-        {live.items.length ? (
+        {live.items.length > (hero ? 1 : 0) ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{live.items.slice(hero ? 1 : 0, 8).map((s) => <StreamCard key={s.id} stream={s} />)}</div>
         ) : (
-          <EmptyState icon={<LiveIcon />} title="No live streams right now" description="When a streamer goes live it appears here instantly. Follow streamers to get a notification." action={<Link href="/upcoming" className="btn-secondary btn-sm">See upcoming matches</Link>} />
+          <UpcomingStreamShowcase />
         )}
       </Section>
 

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { EspnMatch, LeagueKey } from "@/lib/sports/espn";
+import { flagForCountry } from "@/lib/country-flags";
 
 const label=(m:EspnMatch)=>m.state==="live"?"● LIVE":m.state==="final"?"FINAL":m.state==="postponed"?"POSTPONED":"UPCOMING";
 const nice=(date:string)=>new Date(date).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
@@ -10,7 +11,7 @@ function EventCard({m}:{m:EspnMatch}){
   <div className="flex justify-between gap-2 text-xs"><span className="text-muted">{m.leagueName} · {nice(m.date)}</span><span className={m.state==="live"?"font-bold text-red-400":"text-muted"}>{label(m)}</span></div>
   <Link href={`/scores/espn/${m.league}/${m.id}`} className="block rounded-xl hover:bg-card-hover" aria-label={`Match details for ${m.name}`}>
    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-center">
-    {[m.home,m.away].slice(0,1).map(team=><div className="min-w-0" key={team.id}>{team.logo?<img className="mx-auto mb-2 h-10 w-10 object-contain" src={team.logo} alt="" loading="lazy"/>:null}<p className="line-clamp-2 text-sm font-semibold">{team.short}</p><p className="text-xs text-muted">{team.record||""}</p></div>)}
+    {[m.home,m.away].slice(0,1).map(team=><div className="min-w-0" key={team.id}>{team.logo?<img className="mx-auto mb-2 h-10 w-10 object-contain" src={team.logo} alt="" loading="lazy"/>:null}<p className="line-clamp-2 text-sm font-semibold">{flagForCountry(team.country ?? team.name) && <span className="mr-1" title={team.country ?? undefined}>{flagForCountry(team.country ?? team.name)}</span>}{team.short}</p><p className="text-xs text-muted">{team.record||""}</p></div>)}
     <div className="min-w-14"><p className="whitespace-nowrap text-xl font-bold tabular-nums">{m.homeScore!==null&&m.awayScore!==null?`${m.homeScore}–${m.awayScore}`:"vs"}</p>{m.state==="live"?<p className="text-[11px] text-red-300">{m.clock||m.statusText}</p>:null}</div>
     {[m.away].map(team=><div className="min-w-0" key={team.id}>{team.logo?<img className="mx-auto mb-2 h-10 w-10 object-contain" src={team.logo} alt="" loading="lazy"/>:null}<p className="line-clamp-2 text-sm font-semibold">{team.short}</p><p className="text-xs text-muted">{team.record||""}</p></div>)}
    </div>

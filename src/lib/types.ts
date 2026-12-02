@@ -71,8 +71,8 @@ export interface Match {
   provider: string | null;
   sport: Pick<Sport, "slug" | "name"> | null;
   competition: Pick<Competition, "id" | "name" | "slug" | "logo_url"> | null;
-  home_team: Pick<Team, "id" | "name" | "short_name" | "logo_url"> | null;
-  away_team: Pick<Team, "id" | "name" | "short_name" | "logo_url"> | null;
+  home_team: Pick<Team, "id" | "name" | "short_name" | "logo_url" | "country"> | null;
+  away_team: Pick<Team, "id" | "name" | "short_name" | "logo_url" | "country"> | null;
   isFixture?: boolean;
 }
 export interface Stream {

@@ -16,11 +16,14 @@ export const metadata: Metadata = {
   openGraph: { siteName: "ArenaLive", type: "website" },
   robots: { index: true, follow: true },
 };
-export const viewport: Viewport = { themeColor: "#080B12", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#080B12", colorScheme: "dark light" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${GeistSans.variable} ${GeistMono.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem('arenalive-theme');if(t==='light'){document.documentElement.dataset.theme='light';document.documentElement.style.colorScheme='light';}}catch(e){}})();` }} />
+      </head>
       <body className="flex min-h-dvh flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2">Skip to content</a>
         <FixtureNotice />

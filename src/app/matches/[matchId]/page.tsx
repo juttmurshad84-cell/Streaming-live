@@ -14,6 +14,7 @@ import { isFavorite } from "@/lib/data/profiles";
 import { listPublicStreams } from "@/lib/data/streams";
 import { formatDateTime } from "@/lib/format";
 import { MatchProbability } from "@/components/MatchIntelligence";
+import { flagForCountry } from "@/lib/country-flags";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ matchId: string }> };
@@ -46,13 +47,13 @@ export default async function MatchPage({ params }: Props) {
           <StatusBadge status={match.status} isFixture={match.isFixture} />
         </div>
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 py-8 sm:px-10">
-          <div className="flex flex-col items-center gap-3 text-center"><TeamLogo team={match.home_team} size={80} /><h2 className="text-base font-semibold sm:text-xl">{match.home_team?.name ?? "TBC"}</h2></div>
+          <div className="flex flex-col items-center gap-3 text-center"><TeamLogo team={match.home_team} size={80} /><h2 className="text-base font-semibold sm:text-xl">{flagForCountry(match.home_team?.country ?? match.home_team?.name) && <span title={match.home_team?.country ?? undefined} className="mr-2">{flagForCountry(match.home_team?.country ?? match.home_team?.name)}</span>}{match.home_team?.name ?? "TBC"}</h2></div>
           <div className="text-center">
             {hasScore ? <p className="text-4xl font-extrabold tabular-nums sm:text-6xl">{match.home_score}<span className="mx-2 text-muted">–</span>{match.away_score}</p> : <p className="text-2xl font-bold text-muted">vs</p>}
             {match.status === "live" && match.period && <p className="mt-1 text-sm font-semibold text-live">{match.period}</p>}
             {match.status === "scheduled" && <p className="mt-2 text-sm font-medium"><Countdown to={match.starts_at} /></p>}
           </div>
-          <div className="flex flex-col items-center gap-3 text-center"><TeamLogo team={match.away_team} size={80} /><h2 className="text-base font-semibold sm:text-xl">{match.away_team?.name ?? "TBC"}</h2></div>
+          <div className="flex flex-col items-center gap-3 text-center"><TeamLogo team={match.away_team} size={80} /><h2 className="text-base font-semibold sm:text-xl">{flagForCountry(match.away_team?.country ?? match.away_team?.name) && <span title={match.away_team?.country ?? undefined} className="mr-2">{flagForCountry(match.away_team?.country ?? match.away_team?.name)}</span>}{match.away_team?.name ?? "TBC"}</h2></div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-5 py-3 text-sm text-muted">
           <div><time dateTime={match.starts_at}>{formatDateTime(match.starts_at)} UTC</time>{match.venue && <> · {match.venue}</>}{match.country && <> · {match.country}</>}</div>

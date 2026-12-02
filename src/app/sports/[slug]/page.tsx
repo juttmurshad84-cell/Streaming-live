@@ -12,7 +12,7 @@ import { isFavorite } from "@/lib/data/profiles";
 import { getSportBySlug, listCompetitions } from "@/lib/data/sports";
 import { listPublicStreams } from "@/lib/data/streams";
 import { listPublicVideos } from "@/lib/data/videos";
-import { sportMeta } from "@/lib/sports-meta";
+import { SPORT_META, sportMeta } from "@/lib/sports-meta";
 import { TeamFormLeaderboard } from "@/components/MatchIntelligence";
 import { Pmgc2026 } from "@/components/Pmgc2026";
 import { LEAGUES, forSport } from "@/lib/sports/espn";
@@ -50,7 +50,8 @@ export default async function SportPage({ params }: Props) {
   const sourceGames = topLeague ? await scoreboard(topLeague, matchDay) : [];
   return (
     <div className="container-page py-8">
-      <div className="mb-2 overflow-hidden rounded-3xl border border-line p-6 sm:p-8" style={{ background: `linear-gradient(135deg, ${meta.from}cc, ${meta.to}55 60%, transparent)` }}>
+      <div className="arena-category-banner relative mb-2 overflow-hidden rounded-3xl border border-line px-6 py-10 shadow-card sm:px-9 sm:py-14">
+        <img src={SPORT_META[slug]?.image ?? sport.image_url ?? meta.image} alt="" className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-center" loading="eager" />
         <PageHeader eyebrow="Sport" title={`${meta.emoji} ${sport.name}`} description="Team profiles, league standings, schedules, available player statistics & ArenaLive broadcasts" actions={<FavoriteButton kind="sport" id={sport.id} initial={fav} signedIn={Boolean(user)} next={`/sports/${slug}`} label="Favorite sport" />} />
         {comps.length > 0 && <div className="flex flex-wrap gap-2">{comps.slice(0, 12).map((c) => <Link key={c.id} href={`/upcoming?sport=${slug}&competition=${c.id}`} className="chip hover:text-fg">{c.name}</Link>)}</div>}
       </div>

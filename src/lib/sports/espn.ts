@@ -45,13 +45,13 @@ function base(k:LeagueKey){const l=LEAGUES[k];return `https://site.api.espn.com/
 function standingsBase(k:LeagueKey){const l=LEAGUES[k];return `https://site.api.espn.com/apis/v2/sports/${l.sport}/${l.apiLeague}`;}
 function validID(id:string){return /^\d{1,14}$/.test(id);}
 
-export interface EspnTeam { id:string; name:string; short:string; abbreviation:string; logo:string|null; record:string|null; }
+export interface EspnTeam { id:string; name:string; short:string; abbreviation:string; logo:string|null; record:string|null; country?:string|null; }
 export interface EspnMatch { id:string; league:LeagueKey; leagueName:string; name:string; date:string; state:"live"|"scheduled"|"final"|"postponed"; statusText:string; period:string; clock:string; home:EspnTeam; away:EspnTeam; homeScore:string|null; awayScore:string|null; venue:string|null; }
 
 const t=(raw:unknown):EspnTeam=>{
  const c=obj(raw),team=obj(c.team);
  const records=arr(c.records).map(obj);
- return {id:txt(team.id||c.id),name:txt(team.displayName||team.name||"TBD"), short:txt(team.shortDisplayName||team.name||"TBD"), abbreviation:txt(team.abbreviation),logo:logo(team.logo||obj(arr(team.logos)[0]).href),record:txt(obj(records[0]).summary)||null};
+ return {id:txt(team.id||c.id),name:txt(team.displayName||team.name||"TBD"), short:txt(team.shortDisplayName||team.name||"TBD"), abbreviation:txt(team.abbreviation),logo:logo(team.logo||obj(arr(team.logos)[0]).href),country:txt(obj(team.country).name||team.country)||null,record:txt(obj(records[0]).summary)||null};
 };
 export async function scoreboard(league:LeagueKey, date?:string):Promise<EspnMatch[]>{
  const query=date && /^\d{8}$/.test(date)?`?dates=${date}&limit=100`:"?limit=100";
@@ -95,7 +95,7 @@ export async function leagueStandings(league:LeagueKey):Promise<EspnStandRow[]>{
   };
   const id=txt(team.id),record=stat("overall","record","Record");
   if(!id||out.some(row=>row.team.id===id))continue;
-  out.push({team:{id,name:txt(team.displayName||team.name),short:txt(team.shortDisplayName||team.name),abbreviation:txt(team.abbreviation),logo:logo(team.logo),record:record||null},rank:stat("rank","playoffSeed","Rank","seed"),played:stat("gamesPlayed","GP","played"),wins:stat("wins","W"),losses:stat("losses","L"),draws:stat("ties","draws","D"),points:stat("points","PTS","Pts","pointsFor"),differential:stat("pointDifferential","differential","goalDifference","GD"),note:txt(r.note)});
+  out.push({team:{id,name:txt(team.displayName||team.name),short:txt(team.shortDisplayName||team.name),abbreviation:txt(team.abbreviation),logo:logo(team.logo),country:txt(obj(team.country).name||team.country)||null,record:record||null},rank:stat("rank","playoffSeed","Rank","seed"),played:stat("gamesPlayed","GP","played"),wins:stat("wins","W"),losses:stat("losses","L"),draws:stat("ties","draws","D"),points:stat("points","PTS","Pts","pointsFor"),differential:stat("pointDifferential","differential","goalDifference","GD"),note:txt(r.note)});
  }
  return out;
 }

@@ -3,6 +3,7 @@ import { signOutAction } from "@/app/actions/auth";
 import { getCurrentUser, hasRole } from "@/lib/auth";
 import { unreadCount } from "@/lib/data/profiles";
 import { Avatar } from "./media";
+import { ThemeToggle } from "./ThemeToggle";
 import { Dropdown, menuItem } from "./Dropdown";
 import { BellIcon, CameraIcon, MenuIcon, SearchIcon, ShieldIcon } from "./icons";
 
@@ -10,7 +11,6 @@ export const NAV = [
   { href: "/", label: "Home" },
   { href: "/live", label: "Live" },
   { href: "/sports", label: "Sports" },
-  { href: "/scores", label: "Scores" },
   { href: "/upcoming", label: "Upcoming" },
   { href: "/videos", label: "Videos" },
 ];
@@ -46,6 +46,7 @@ export async function Navbar() {
           </div>
         </form>
         <div className="ml-auto flex items-center gap-1.5 md:ml-0">
+          <ThemeToggle />
           <Link href="/search" className="btn-ghost p-2 md:hidden" aria-label="Search"><SearchIcon /></Link>
           {user ? (
             <>
