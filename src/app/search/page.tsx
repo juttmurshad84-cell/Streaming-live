@@ -4,6 +4,7 @@ import { EmptyState, PageHeader, Section } from "@/components/blocks";
 import { MatchCard, StreamCard, StreamerCard, VideoCard } from "@/components/cards";
 import { SearchIcon } from "@/components/icons";
 import { TeamLogo } from "@/components/media";
+import { TeamCountryFlag } from "@/components/TeamCountryFlag";
 import { listMatches } from "@/lib/data/matches";
 import { searchTeams } from "@/lib/data/matches";
 import { searchProfiles } from "@/lib/data/profiles";
@@ -41,7 +42,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
       {sportHits.length > 0 && <Section title="Sports"><div className="flex flex-wrap gap-2">{sportHits.map((s) => <Link key={s.id} href={`/sports/${s.slug}`} className="btn-secondary">{sportMeta(s.slug).emoji} {s.name}</Link>)}</div></Section>}
       {streams.items.length > 0 && <Section title="Streams"><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{streams.items.map((s) => <StreamCard key={s.id} stream={s} />)}</div></Section>}
       {matches.items.length > 0 && <Section title="Matches"><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{matches.items.map((m) => <MatchCard key={m.id} match={m} />)}</div></Section>}
-      {teams.length > 0 && <Section title="Teams"><div className="flex flex-wrap gap-2">{teams.map((t) => <Link key={t.id} href={`/upcoming?q=${encodeURIComponent(t.name)}`} className="btn-secondary"><TeamLogo team={t} size={20} />{t.name}</Link>)}</div></Section>}
+      {teams.length > 0 && <Section title="Teams"><div className="flex flex-wrap gap-2">{teams.map((t) => <Link key={t.id} href={`/upcoming?q=${encodeURIComponent(t.name)}`} className="btn-secondary"><TeamLogo team={t} size={20} /><TeamCountryFlag country={t.country} teamName={t.name} />{t.name}</Link>)}</div></Section>}
       {videos.items.length > 0 && <Section title="Videos"><div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">{videos.items.map((v) => <VideoCard key={v.id} video={v} />)}</div></Section>}
       {people.length > 0 && <Section title="Streamers"><div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">{people.map((p) => <StreamerCard key={p.id} streamer={{ ...p, follower_count: p.follower_count ?? 0, isLive: false, sports: [] }} />)}</div></Section>}
     </div>

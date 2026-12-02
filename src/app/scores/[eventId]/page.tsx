@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getEventExtras, getPublicEvent, getTeamPlayers } from "@/lib/sports/public-feed";
 import { normalizeEvent } from "@/lib/sports/thesportsdb";
+import { TeamCountryFlag } from "@/components/TeamCountryFlag";
 
 export const dynamic="force-dynamic";
 export const metadata:Metadata={title:"Match centre | ArenaLive"};
@@ -18,7 +19,7 @@ export default async function SourceMatchPage({params}:{params:Promise<{eventId:
   return <div className="container-page py-8 space-y-7">
     <div className="card p-6 sm:p-8 text-center">
       <p className="text-xs uppercase tracking-wider text-accent">{m.league?.name??"Sports"} · {m.status.toUpperCase()}</p>
-      <div className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3"><h1 className="text-lg font-bold sm:text-2xl">{m.home?.name??"TBC"}</h1><div className="text-2xl font-extrabold sm:text-4xl">{score}</div><h2 className="text-lg font-bold sm:text-2xl">{m.away?.name??"TBC"}</h2></div>
+      <div className="mt-6 grid grid-cols-[1fr_auto_1fr] items-center gap-3"><h1 className="flex items-center justify-center gap-1.5 text-lg font-bold sm:text-2xl"><TeamCountryFlag teamName={m.home?.name} league={m.league?.name}/>{m.home?.name??"TBC"}</h1><div className="text-2xl font-extrabold sm:text-4xl">{score}</div><h2 className="flex items-center justify-center gap-1.5 text-lg font-bold sm:text-2xl"><TeamCountryFlag teamName={m.away?.name} league={m.league?.name}/>{m.away?.name??"TBC"}</h2></div>
       <p className="mt-5 text-sm text-muted">{new Date(m.startsAt).toLocaleString("en-GB",{timeZone:"UTC",dateStyle:"full",timeStyle:"short"})} UTC {m.period?` · ${m.period}`:""}</p>
       <p className="mt-2 text-xs text-muted">Source: TheSportsDB public feed · Scores may be delayed or incomplete; not a real-time guaranteed scoreboard.</p>
     </div>

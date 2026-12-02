@@ -6,7 +6,7 @@ import { SPORT_META, sportMeta } from "@/lib/sports-meta";
 import type { FeaturedStreamer } from "@/lib/data/profiles";
 import { Avatar, SportEmoji, StatusBadge, TeamLogo, Thumbnail } from "./media";
 import { Countdown } from "./Countdown";
-import { flagForCountry } from "@/lib/country-flags";
+import { TeamCountryFlag } from "@/components/TeamCountryFlag";
 import { ReminderButton } from "./ReminderButton";
 import { EyeIcon } from "./icons";
 
@@ -27,9 +27,9 @@ export function StreamCard({ stream, priority }: { stream: Stream; priority?: bo
           <h3 className="line-clamp-2 text-sm font-semibold leading-snug">{stream.title}</h3>
           {m && (
             <div className="flex items-center gap-2 text-xs text-muted">
-              <TeamLogo team={m.home_team} size={20} /><span className="truncate">{m.home_team?.short_name ?? m.home_team?.name}</span>
+              <TeamLogo team={m.home_team} size={20} /><TeamCountryFlag country={m.home_team?.country} teamName={m.home_team?.name} /><span className="truncate">{m.home_team?.short_name ?? m.home_team?.name}</span>
               <span className="text-fg/60">vs</span>
-              <TeamLogo team={m.away_team} size={20} /><span className="truncate">{m.away_team?.short_name ?? m.away_team?.name}</span>
+              <TeamLogo team={m.away_team} size={20} /><TeamCountryFlag country={m.away_team?.country} teamName={m.away_team?.name} /><span className="truncate">{m.away_team?.short_name ?? m.away_team?.name}</span>
             </div>
           )}
           <div className="flex items-center gap-2 text-xs text-muted">
@@ -74,12 +74,12 @@ export function MatchCard({ match, reminder }: { match: Match; reminder?: { enab
         <StatusBadge status={match.status} isFixture={match.isFixture} />
       </div>
       <Link href={`/matches/${match.id}`} className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-xl py-1 hover:bg-card-hover">
-        <div className="flex min-w-0 flex-col items-center gap-1.5 text-center"><TeamLogo team={match.home_team} size={44} /><span className="line-clamp-2 text-sm font-medium">{flagForCountry(match.home_team?.country ?? match.home_team?.name) && <span title={match.home_team?.country ?? undefined} className="mr-1">{flagForCountry(match.home_team?.country ?? match.home_team?.name)}</span>}{match.home_team?.name ?? "TBC"}</span></div>
+        <div className="flex min-w-0 flex-col items-center gap-1.5 text-center"><TeamLogo team={match.home_team} size={44} /><span className="line-clamp-2 text-sm font-medium"><span className="inline-flex items-center justify-center gap-1.5"><TeamCountryFlag country={match.home_team?.country} teamName={match.home_team?.name}/><span>{match.home_team?.name ?? "TBC"}</span></span></span></div>
         <div className="text-center">
           {showScore ? <span className="text-2xl font-bold tabular-nums">{match.home_score}<span className="mx-1 text-muted">–</span>{match.away_score}</span> : <span className="text-sm font-semibold text-muted">vs</span>}
           {match.status === "live" && match.period && <p className="mt-0.5 text-[11px] font-medium text-live">{match.period}</p>}
         </div>
-        <div className="flex min-w-0 flex-col items-center gap-1.5 text-center"><TeamLogo team={match.away_team} size={44} /><span className="line-clamp-2 text-sm font-medium">{flagForCountry(match.away_team?.country ?? match.away_team?.name) && <span title={match.away_team?.country ?? undefined} className="mr-1">{flagForCountry(match.away_team?.country ?? match.away_team?.name)}</span>}{match.away_team?.name ?? "TBC"}</span></div>
+        <div className="flex min-w-0 flex-col items-center gap-1.5 text-center"><TeamLogo team={match.away_team} size={44} /><span className="line-clamp-2 text-sm font-medium"><span className="inline-flex items-center justify-center gap-1.5"><TeamCountryFlag country={match.away_team?.country} teamName={match.away_team?.name}/><span>{match.away_team?.name ?? "TBC"}</span></span></span></div>
       </Link>
       <div className="flex items-center justify-between gap-2 border-t border-line pt-3 text-xs text-muted">
         <div>

@@ -6,7 +6,7 @@
  */
 export const PMGC_SOURCE="https://esportstats.in/tournaments/PMGC2026";
 export const PMGC_ROSTER_DATE="2026-12-02";
-export type PubgTeam={name:string; region:string;stage:"The Gauntlet"|"Group Stage"|"Host Invite"; players:string[];qualification:string};
+export type PubgTeam={name:string; region:string;country:string|null;stage:"The Gauntlet"|"Group Stage"|"Host Invite"; players:string[];qualification:string};
 const raw: [string,string,PubgTeam["stage"],string,string][]=[
  ["ULF Esports","TR Points","Host Invite","EREN7, KECTH222, SCARFACE, SOULLESS, CALSE","Grand Finals · host invite"],
  ["Team SouL","BMSD 2026","The Gauntlet","NAKUL, LEGIT, GOBLIN, JOKER, THUNDER","Grand Finals · Gauntlet top 6"],
@@ -49,7 +49,23 @@ const raw: [string,string,PubgTeam["stage"],string,string][]=[
  ["VARREL","PMJL P2 2026","Group Stage","DOKC, MISSILE, P1R, CHIPOMARU, TAISHIN","Group Red · in progress"]
 ];
 export const slug=(s:string)=>s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/(^-|-$)/g,"");
-export const PMGC_TEAMS:PubgTeam[]=raw.map(([name,region,stage,players,qualification])=>({name,region,stage,players:players.split(", "),qualification}));
+/** Club affiliation, not the citizenship of each player. Source snapshots:
+ * esportfilter.com/story/pmgc-2026-qualified-teams-list;
+ * liquipedia.net/pubgmobile/XForce_Rejects (ZA). */
+const TEAM_COUNTRIES: Record<string,string> = {
+ "ULF Esports":"TR", "Team SouL":"IN", "Nongshim RedForce":"KR",
+ "AK Gold Esports":"ID", "Sharper Esports":"TH", "4Thrives Esports":"PK",
+ "The MongolZ":"MN", "Aurora Gaming":"MN", "4K Esports":"IQ", "iKURD Esports":"IQ",
+ "S2G Esports":"TR", "Gaming Stars":"TR", "Hustler Crew":"GB", "Wolves Esports":"US",
+ "RoW Esports":"BR", "XForce Rejects":"ZA", "AG.AL International":"CN",
+ "Dplus KIA":"KR", "BIGETRON BY VITALITY":"ID", "eArena":"TH", "Team Flash":"VN",
+ "Horaa Esports":"NP", "Trained to Kill":"NP", "Old Not":"UZ", "GOAT Team":"UZ",
+ "AlUla Club Esports":"SA", "Geekay Esports":"SA", "Nigma Galaxy":"AE", "R8 Esports":"SA",
+ "Selibon Esports":"TR", "BUF Esports":"TR", "BRX MSM Esports":"TR", "Boars Gaming":"FR",
+ "FURIA":"BR", "Alpha7 Esports":"BR", "Weibo Gaming":"CN", "LGD Gaming":"CN",
+ "Kiwoom DRX":"KR", "VARREL":"JP",
+};
+export const PMGC_TEAMS:PubgTeam[]=raw.map(([name,region,stage,players,qualification])=>({name,region,country:TEAM_COUNTRIES[name]??null,stage,players:players.split(", "),qualification}));
 export const findTeam=(id:string)=>PMGC_TEAMS.find(t=>slug(t.name)===id);
 export type GauntletRow={name:string; total:number; finishes:number; placement:number; wins:number; matches:number};
 export const GAUNTLET:GauntletRow[]=[

@@ -1,5 +1,6 @@
 import type { Match } from "@/lib/types";
 import { computeTeamForms, estimateMatch } from "@/lib/sports/analysis";
+import { TeamCountryFlag } from "@/components/TeamCountryFlag";
 
 /** Only imported, completed results count. A partial form table is never called official standings. */
 export function TeamFormLeaderboard({ matches, sport }: { matches: Match[]; sport: string }) {
@@ -16,7 +17,7 @@ export function TeamFormLeaderboard({ matches, sport }: { matches: Match[]; spor
         <table className="w-full min-w-[500px] text-left text-sm">
           <thead className="border-b border-line text-xs uppercase tracking-wider text-muted"><tr><th className="p-3">Team</th><th className="p-3 text-center">P</th><th className="p-3 text-center">W</th><th className="p-3 text-center">D</th><th className="p-3 text-center">L</th><th className="p-3 text-right">Form</th></tr></thead>
           <tbody>{rows.map((t, i) => <tr className="border-b border-line/60 last:border-b-0" key={t.id}>
-            <td className="p-3 font-medium"><span className="mr-3 text-muted">{i + 1}</span>{t.name}</td><td className="p-3 text-center tabular-nums">{t.played}</td><td className="p-3 text-center tabular-nums">{t.wins}</td><td className="p-3 text-center tabular-nums">{t.draws}</td><td className="p-3 text-center tabular-nums">{t.losses}</td>
+            <td className="p-3 font-medium"><span className="mr-3 text-muted">{i + 1}</span><TeamCountryFlag teamName={t.name} /> <span className="ml-1">{t.name}</span></td><td className="p-3 text-center tabular-nums">{t.played}</td><td className="p-3 text-center tabular-nums">{t.wins}</td><td className="p-3 text-center tabular-nums">{t.draws}</td><td className="p-3 text-center tabular-nums">{t.losses}</td>
             <td className="p-3 text-right"><div className="flex justify-end gap-1">{t.recent.slice(0, 5).map((mark, n) => <span key={n} className={`grid h-6 w-6 place-items-center rounded text-[11px] font-bold ${mark === "W" ? "bg-green-500/20 text-green-300" : mark === "D" ? "bg-slate-500/30 text-slate-200" : "bg-red-500/20 text-red-300"}`}>{mark}</span>)}</div></td>
           </tr>)}</tbody>
         </table>
@@ -40,9 +41,9 @@ export function MatchProbability({ match, recentMatches }: { match: Match; recen
         <div className="bg-sky-400" style={{ width: `${prob.away}%` }} />
       </div>
       <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs sm:text-sm">
-        <div><p className="font-bold text-fg">{prob.home}%</p><p className="truncate text-muted" title={match.home_team.name}>{match.home_team.name}</p></div>
+        <div><p className="font-bold text-fg">{prob.home}%</p><p className="flex items-center justify-center gap-1 text-muted" title={match.home_team.name}><TeamCountryFlag country={match.home_team.country} teamName={match.home_team.name} /><span className="truncate">{match.home_team.name}</span></p></div>
         <div><p className="font-bold text-fg">{prob.draw}%</p><p className="text-muted">Draw</p></div>
-        <div><p className="font-bold text-fg">{prob.away}%</p><p className="truncate text-muted" title={match.away_team.name}>{match.away_team.name}</p></div>
+        <div><p className="font-bold text-fg">{prob.away}%</p><p className="flex items-center justify-center gap-1 text-muted" title={match.away_team.name}><TeamCountryFlag country={match.away_team.country} teamName={match.away_team.name} /><span className="truncate">{match.away_team.name}</span></p></div>
       </div>
       <p className="mt-4 text-xs text-muted">Only shown when both teams have at least three recent imported results. Not used for PUBG Mobile.</p>
     </section>

@@ -32,5 +32,5 @@ export async function viewerCounts(ids: string[]): Promise<Record<string, number
 }
 
 export const STREAM_SELECT = `*, owner:profiles!streams_owner_id_fkey(id,username,display_name,avatar_url,role,follower_count), sport:sports_categories(slug,name), match:matches(id,title,status,home_score,away_score, home_team:teams!matches_home_team_id_fkey(id,name,short_name,logo_url,country), away_team:teams!matches_away_team_id_fkey(id,name,short_name,logo_url,country), competition:competitions(id,name,slug,logo_url))`;
-export const MATCH_SELECT = `*, sport:sports_categories(slug,name), competition:competitions(id,name,slug,logo_url), home_team:teams!matches_home_team_id_fkey(id,name,short_name,logo_url), away_team:teams!matches_away_team_id_fkey(id,name,short_name,logo_url)`;
+export const MATCH_SELECT = `*, sport:sports_categories(slug,name), competition:competitions(id,name,slug,logo_url), home_team:teams!matches_home_team_id_fkey(id,name,short_name,logo_url,country), away_team:teams!matches_away_team_id_fkey(id,name,short_name,logo_url,country)`;
 export const VIDEO_SELECT = `*, owner:profiles!videos_owner_id_fkey(id,username,display_name,avatar_url,role,follower_count), sport:sports_categories(slug,name)`;

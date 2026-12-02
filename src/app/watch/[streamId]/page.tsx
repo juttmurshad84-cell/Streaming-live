@@ -5,6 +5,7 @@ import { Section } from "@/components/blocks";
 import { StreamCard } from "@/components/cards";
 import { LiveChat } from "@/components/LiveChat";
 import { Avatar, StatusBadge, TeamLogo } from "@/components/media";
+import { TeamCountryFlag } from "@/components/TeamCountryFlag";
 import { Player } from "@/components/Player";
 import { ReportButton, ShareButton } from "@/components/ShareReport";
 import { FavoriteButton, FollowButton } from "@/components/ToggleButtons";
@@ -66,9 +67,9 @@ export default async function WatchPage({ params }: Props) {
             </div>
             {m && (
               <Link href={`/matches/${m.id}`} className="card flex items-center gap-3 p-3 hover:border-accent/50">
-                <TeamLogo team={m.home_team} size={32} /><span className="text-sm font-medium">{m.home_team?.name}</span>
+                <TeamLogo team={m.home_team} size={32} /><TeamCountryFlag country={m.home_team?.country} teamName={m.home_team?.name} /><span className="text-sm font-medium">{m.home_team?.name}</span>
                 <span className="font-bold tabular-nums">{m.home_score != null && m.away_score != null && m.status !== "scheduled" ? `${m.home_score} – ${m.away_score}` : "vs"}</span>
-                <span className="text-sm font-medium">{m.away_team?.name}</span><TeamLogo team={m.away_team} size={32} />
+                <span className="text-sm font-medium">{m.away_team?.name}</span><TeamCountryFlag country={m.away_team?.country} teamName={m.away_team?.name} /><TeamLogo team={m.away_team} size={32} />
                 <span className="ml-auto text-xs text-muted">Match details →</span>
               </Link>
             )}

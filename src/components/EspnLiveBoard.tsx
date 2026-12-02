@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { EspnMatch, LeagueKey } from "@/lib/sports/espn";
-import { flagForCountry } from "@/lib/country-flags";
+import { TeamCountryFlag } from "@/components/TeamCountryFlag";
 import { LiveMatchClock } from "@/components/LiveMatchClock";
 
 const label = (m: EspnMatch) => m.state === "live" ? "● LIVE" : m.state === "final" ? "FINAL" : m.state === "postponed" ? "POSTPONED" : "UPCOMING";
@@ -15,11 +15,11 @@ function EventCard({ m }: { m: EspnMatch }) {
     <Link href={`/scores/espn/${m.league}/${m.id}`} className="block rounded-xl hover:bg-card-hover" aria-label={`Match details for ${m.name}`}>
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 text-center">
         <div className="min-w-0">{m.home.logo ? <img className="mx-auto mb-2 h-10 w-10 object-contain" src={m.home.logo} alt="" loading="lazy" /> : null}
-          <p className="line-clamp-2 text-sm font-semibold">{flagForCountry(m.home.country ?? m.home.name) && <span className="mr-1" title={m.home.country ?? undefined}>{flagForCountry(m.home.country ?? m.home.name)}</span>}{m.home.short}</p><p className="text-xs text-muted">{m.home.record || ""}</p></div>
+          <p className="line-clamp-2 text-sm font-semibold"><span className="inline-flex max-w-full items-center justify-center gap-1.5"><TeamCountryFlag country={m.home.country} teamName={m.home.name} league={m.league} /><span>{m.home.short}</span></span></p><p className="text-xs text-muted">{m.home.record || ""}</p></div>
         <div className="min-w-14"><p className="whitespace-nowrap text-xl font-bold tabular-nums">{m.homeScore !== null && m.awayScore !== null ? `${m.homeScore}–${m.awayScore}` : "vs"}</p>
           {m.state === "live" ? <p className="mt-1 text-xs"><LiveMatchClock league={m.league} state={m.state} clock={m.clock} period={m.period} statusText={m.statusText} /></p> : null}</div>
         <div className="min-w-0">{m.away.logo ? <img className="mx-auto mb-2 h-10 w-10 object-contain" src={m.away.logo} alt="" loading="lazy" /> : null}
-          <p className="line-clamp-2 text-sm font-semibold">{flagForCountry(m.away.country ?? m.away.name) && <span className="mr-1" title={m.away.country ?? undefined}>{flagForCountry(m.away.country ?? m.away.name)}</span>}{m.away.short}</p><p className="text-xs text-muted">{m.away.record || ""}</p></div>
+          <p className="line-clamp-2 text-sm font-semibold"><span className="inline-flex max-w-full items-center justify-center gap-1.5"><TeamCountryFlag country={m.away.country} teamName={m.away.name} league={m.league} /><span>{m.away.short}</span></span></p><p className="text-xs text-muted">{m.away.record || ""}</p></div>
       </div>
     </Link>
     <div className="flex items-center justify-between gap-2 border-t border-line pt-3 text-xs"><span className="truncate text-muted">{m.statusText}</span><Link href={`/watch-match/${m.league}/${m.id}`} className="shrink-0 rounded-lg bg-primary/20 px-3 py-2 font-semibold text-accent hover:bg-primary/30">Watch stream · Soon</Link></div>
