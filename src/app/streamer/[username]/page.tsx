@@ -40,18 +40,22 @@ export default async function StreamerPage({ params }: Props) {
         {profile.banner_url && (
           <img src={profile.banner_url} alt="" loading="eager" decoding="async" className="absolute inset-0 z-0 h-full w-full object-cover object-center" />
         )}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-28 bg-gradient-to-t from-[#081427]/65 via-[#081427]/15 to-transparent" />
+        <div aria-hidden="true" className="container-page pointer-events-none absolute inset-x-0 bottom-0 z-10">
+          <div className="relative h-28 w-24">
+            <div className="absolute bottom-0 left-1/2 h-full w-64 -translate-x-1/2" style={{ background: "radial-gradient(ellipse at 50% 100%, rgba(8,20,39,.78), transparent 72%)" }} />
+          </div>
+        </div>
       </div>
-      <div className="container-page relative z-20 -mt-12 sm:-mt-16">
-        <div className="flex flex-wrap items-end gap-4">
-          <div className="relative z-30 shrink-0 isolate rounded-full bg-bg p-1 shadow-lg shadow-black/20">
+      <div className="container-page relative z-20">
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+          <div className="relative z-30 -mt-12 isolate rounded-full bg-bg p-1 shadow-lg shadow-black/20">
             <Avatar src={profile.avatar_url} name={profile.display_name} size={96} />
           </div>
-          <div className="min-w-0 flex-1 pb-1">
-            <h1 className="truncate text-2xl font-bold">{profile.display_name}</h1>
-            <p className="text-sm text-muted">@{profile.username} · {formatCount(profile.follower_count) || 0} followers · Joined {formatDate(profile.created_at)}</p>
+          <div className="min-w-0 pt-3">
+            <h1 className="break-words text-2xl font-bold">{profile.display_name}</h1>
+            <p className="break-words text-sm text-muted">@{profile.username} · {formatCount(profile.follower_count) || 0} followers · Joined {formatDate(profile.created_at)}</p>
           </div>
-          <div className="flex flex-wrap gap-2 pb-1">
+          <div className="col-span-2 flex flex-wrap gap-2 sm:col-span-1 sm:pt-3">
             <FollowButton streamerId={profile.id} initial={following} signedIn={Boolean(user)} isSelf={isSelf} next={path} />
             <ShareButton title={profile.display_name} path={path} />
             {!isSelf && <ReportButton targetType="profile" targetId={profile.id} signedIn={Boolean(user)} next={path} />}
