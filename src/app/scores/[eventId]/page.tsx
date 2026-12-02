@@ -22,6 +22,7 @@ export default async function SourceMatchPage({params}:{params:Promise<{eventId:
       <p className="mt-5 text-sm text-muted">{new Date(m.startsAt).toLocaleString("en-GB",{timeZone:"UTC",dateStyle:"full",timeStyle:"short"})} UTC {m.period?` · ${m.period}`:""}</p>
       <p className="mt-2 text-xs text-muted">Source: TheSportsDB public feed · Scores may be delayed or incomplete; not a real-time guaranteed scoreboard.</p>
     </div>
+    <div className="text-center"><Link className="btn-primary inline-flex" href={`/watch-match/source/${eventId}`}>Watch on ArenaLive · Coming Soon</Link></div>
     <section className="card overflow-hidden"><div className="border-b border-line p-5"><h2 className="text-lg font-bold">Match statistics</h2></div>
       {extras.stats.length?<div className="divide-y divide-line">{extras.stats.map((s,i)=><div key={i} className="grid grid-cols-[1fr_2fr_1fr] gap-2 p-3 text-center text-sm"><b>{s.intHome??"—"}</b><span className="text-muted">{s.strStat}</span><b>{s.intAway??"—"}</b></div>)}</div>:<p className="p-5 text-sm text-muted">Match-by-match statistics unavailable from this feed.</p>}
     </section>

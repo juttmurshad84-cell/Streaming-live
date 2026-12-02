@@ -1,0 +1,4 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+export const metadata={title:"Match stream coming soon | ArenaLive"};
+export default async function SourceWatch({params}:{params:Promise<{eventId:string}>}){const {eventId}=await params;if(!/^\d{1,16}$/.test(eventId))notFound();return <div className="container-page py-10"><div className="mx-auto max-w-4xl space-y-6"><div className="grid aspect-video place-items-center rounded-3xl border border-line bg-gradient-to-br from-surface to-card p-8 text-center"><div><p className="text-5xl">▶</p><h1 className="mt-4 text-3xl font-bold">Stream coming soon</h1><p className="mt-4 text-sm text-muted">ArenaLive playback for this match is not available yet. Only authorized broadcasts will be available when streaming infrastructure launches.</p></div></div><Link className="btn-primary inline-flex" href={`/scores/${eventId}`}>View match score & details</Link></div></div>}

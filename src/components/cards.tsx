@@ -85,7 +85,8 @@ export function MatchCard({ match, reminder }: { match: Match; reminder?: { enab
           <time dateTime={match.starts_at} suppressHydrationWarning>{formatDateTime(match.starts_at)}</time>
           {match.status === "scheduled" && <div className="text-fg"><Countdown to={match.starts_at} /></div>}
         </div>
-        {match.status === "scheduled" && reminder && <ReminderButton matchId={match.id} initial={reminder.set} enabled={reminder.enabled} />}
+        <div className="flex flex-wrap items-center justify-end gap-2">{match.status === "scheduled" && reminder && <ReminderButton matchId={match.id} initial={reminder.set} enabled={reminder.enabled} />}
+          <Link href={`/watch-match/local/${match.id}`} className="rounded-lg border border-line px-2 py-1 text-[11px] font-semibold text-accent hover:border-accent">Watch · Soon</Link></div>
       </div>
     </article>
   );

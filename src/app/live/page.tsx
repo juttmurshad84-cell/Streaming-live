@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { LiveSportsHome } from "@/components/LiveSportsHome";
 import { EmptyState, PageHeader, Pagination } from "@/components/blocks";
 import { StreamCard } from "@/components/cards";
 import { FilterBar } from "@/components/FilterBar";
@@ -24,6 +25,7 @@ export default async function LivePage({ searchParams }: { searchParams: SearchP
         <EmptyState icon={<LiveIcon />} title="No live streams match" description="Try clearing the filters, or check upcoming matches." />
       )}
       <Pagination page={res.page} total={res.total} pageSize={res.pageSize} basePath="/live" params={{ ...filters, sort: get("sort") }} />
+      <LiveSportsHome />
     </div>
   );
 }

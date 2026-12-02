@@ -1,4 +1,5 @@
 import { PublicFeedSection } from "@/components/ProviderMatches";
+import { LiveSportsHome } from "@/components/LiveSportsHome";
 import Link from "next/link";
 import { hoursAgoIso } from "@/lib/time";
 import { EmptyState, Section } from "@/components/blocks";
@@ -71,6 +72,8 @@ export default async function HomePage() {
           <EmptyState icon={<LiveIcon />} title="No live streams right now" description="When a streamer goes live it appears here instantly. Follow streamers to get a notification." action={<Link href="/upcoming" className="btn-secondary btn-sm">See upcoming matches</Link>} />
         )}
       </Section>
+
+      <LiveSportsHome />
 
       <Section id="browse-sports" title="Browse sports" href="/sports">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">{sports.map((s) => <SportCard key={s.id} sport={s} />)}</div>

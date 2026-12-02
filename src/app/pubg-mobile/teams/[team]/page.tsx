@@ -1,0 +1,12 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { findTeam, GAUNTLET, playerStats, PMGC_SOURCE, slug } from "@/lib/pubg/pmgc2026";
+export const dynamic="force-dynamic";
+export default async function PubgTeam({params}:{params:Promise<{team:string}>}){
+ const {team:teamSlug}=await params;const team=findTeam(teamSlug);if(!team)notFound();const record=GAUNTLET.find(r=>r.name===team.name);
+ return <div className="container-page space-y-7 py-8"><header className="card p-6 sm:p-8"><Link href="/pubg-mobile" className="text-xs font-semibold text-accent">← PMGC 2026 · Teams</Link><h1 className="mt-3 text-3xl font-bold">{team.name}</h1><p className="mt-2 text-sm text-muted">Entry: {team.region} · Started: {team.stage}</p><p className={team.qualification.includes("Grand Finals")?"mt-3 text-sm font-semibold text-green-400":"mt-3 text-sm text-muted"}>{team.qualification} · status as of 2 Dec 2026</p></header>
+ {record&&<section className="grid gap-3 sm:grid-cols-5">{[{label:"Gauntlet total",value:record.total},{label:"Elimination points",value:record.finishes},{label:"Placement points",value:record.placement},{label:"Chicken dinners",value:record.wins},{label:"Matches played",value:record.matches}].map(s=><div className="card p-4" key={s.label}><div className="text-2xl font-bold tabular-nums">{s.value}</div><div className="mt-2 text-xs text-muted">{s.label}</div></div>)}</section>}
+ <section><h2 className="mb-4 text-xl font-bold">Team player roster ({team.players.length})</h2><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{team.players.map(player=>{const stats=playerStats(player,team);return <Link key={player} href={`/pubg-mobile/players/${slug(team.name)}/${slug(player)}`} className="card p-4 hover:border-accent/50"><p className="text-lg font-semibold">{player}</p><p className="mt-1 text-xs text-muted">PUBG Mobile player · {team.name}</p>{stats?<p className="mt-3 text-sm"><b className="text-accent">{stats.finishes}</b> elims · <b>{stats.damage.toLocaleString()}</b> damage · {stats.matches} matches</p>:<p className="mt-3 text-xs text-muted">Player stats not available in this source snapshot</p>}<span className="mt-3 inline-block text-xs font-semibold text-accent">View profile →</span></Link>})}</div></section>
+ <p className="text-xs text-muted">Roster source: <a href={PMGC_SOURCE} target="_blank" rel="noopener noreferrer" className="text-accent underline">eSportStats PMGC 2026</a>. Names and squad affiliations are a dated snapshot, not a real-time contract/transfer record.</p>
+ </div>;
+}

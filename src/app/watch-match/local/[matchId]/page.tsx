@@ -1,0 +1,4 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+export const metadata={title:"Match stream coming soon | ArenaLive"};
+export default async function LocalWatch({params}:{params:Promise<{matchId:string}>}){const {matchId}=await params;if(!/^[0-9a-fA-F-]{36}$/.test(matchId))notFound();return <div className="container-page py-10"><div className="mx-auto max-w-4xl space-y-6"><div className="grid aspect-video place-items-center rounded-3xl border border-line bg-gradient-to-br from-surface to-card p-8 text-center"><div><p className="text-5xl">▶</p><h1 className="mt-4 text-3xl font-bold">Stream coming soon</h1><p className="mt-4 text-sm text-muted">No authorized ArenaLive broadcast is active for this event. Until streaming is configured, check scores and team details instead.</p></div></div><Link className="btn-primary inline-flex" href={`/matches/${matchId}`}>View match details</Link></div></div>}
