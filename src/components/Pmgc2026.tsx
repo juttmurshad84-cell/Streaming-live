@@ -5,7 +5,12 @@ const rounds = [
   { name: "Grand Finals", date: "11–13 Dec 2026" },
 ];
 
-/** 2026 event-calendar editorial: confirmed stage dates, NOT automatically updated scores or placements. */
+const qualifiedAsOfDec2 = [
+  { stage: "Gauntlet", teams: "AK Gold Esports · All Gamers · 4Thrives Esports · S2G Esports · Sharper Esports · Team SouL" },
+  { stage: "Group Green", teams: "Team Flash · Old Not · eArena" },
+  { stage: "Host invite", teams: "ULF Esports" },
+];
+/** Editorial qualification snapshot verified as of Dec 2; NOT automatic live standings. */
 export function Pmgc2026() {
   return (
     <section className="card mt-7 overflow-hidden">
@@ -23,7 +28,13 @@ export function Pmgc2026() {
           <p className="mt-1 text-xs text-muted">{round.date}</p>
         </div>)}
       </div>
-      <p className="px-5 py-3 text-xs text-muted">For confirmed teams, standings and individual match start times, check the official tournament updates. PUBG Mobile uses placement/kill points rather than traditional two-team W/D/L tables; ArenaLive does not invent those values.</p>
+      <div className="border-t border-line p-5">
+        <h3 className="font-semibold">Grand Finals qualification · verified snapshot</h3>
+        <p className="mt-1 text-xs text-muted">Confirmed as reported 2 December 2026 — NOT a live-updating table. Qualification changes as remaining stages finish.</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{qualifiedAsOfDec2.map(q=><div key={q.stage} className="rounded-xl border border-line p-3"><p className="text-xs font-bold uppercase text-accent">{q.stage}</p><p className="mt-2 text-sm">{q.teams}</p></div>)}</div>
+        <a href="https://www.talkesport.com/wiki/pubg-mobile/pmgc/2026/" rel="noopener noreferrer" target="_blank" className="mt-3 inline-block text-sm text-accent underline">Source · Updated tournament progress</a>
+      </div>
+      <p className="px-5 py-3 text-xs text-muted">Individual match scores, kills, placements and player stats require a reliable PUBG Mobile tournament data license; they are not populated from TheSportsDB.</p>
     </section>
   );
 }

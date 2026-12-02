@@ -106,7 +106,7 @@ export function SportCard({ sport }: { sport: SportWithCounts }) {
         <span className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-xl border border-white/20 bg-black/30 text-xl backdrop-blur-sm" aria-hidden>{meta.emoji}</span>
         <div className="absolute inset-x-3 bottom-3">
           <h3 className="text-base font-bold text-white drop-shadow-sm">{sport.name}</h3>
-          <p className="text-xs text-white/80">{sport.live_count > 0 && <span className="font-semibold text-red-300">{sport.live_count} live · </span>}{sport.total_count} {sport.total_count === 1 ? "event" : "events"}</p>
+          <p className="text-xs text-white/80">{sport.live_count > 0 && <span className="font-semibold text-red-300">{sport.live_count} live · </span>}{sport.total_count > 0 ? `${sport.total_count} imported ${sport.total_count === 1 ? "event" : "events"}` : "Explore fixtures & results"}</p>
         </div>
       </div>
     </Link>

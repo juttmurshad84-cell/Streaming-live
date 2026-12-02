@@ -1,3 +1,4 @@
+import { PublicFeedSection } from "@/components/ProviderMatches";
 import type { Metadata } from "next";
 import { hoursAgoIso } from "@/lib/time";
 import { EmptyState, PageHeader, Pagination } from "@/components/blocks";
@@ -26,6 +27,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
       ) : (
         <EmptyState icon={<CalendarIcon />} title="No matches found" description="Try different filters. Match data appears after the sports-data sync has run." />
       )}
+      <PublicFeedSection sport={filters.sport || undefined} title="More verified fixtures · Public sports feed" mode="upcoming" limit={12} />
       <Pagination page={res.page} total={res.total} pageSize={res.pageSize} basePath="/upcoming" params={filters} />
     </div>
   );

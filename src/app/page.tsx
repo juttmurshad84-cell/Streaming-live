@@ -1,3 +1,4 @@
+import { PublicFeedSection } from "@/components/ProviderMatches";
 import Link from "next/link";
 import { hoursAgoIso } from "@/lib/time";
 import { EmptyState, Section } from "@/components/blocks";
@@ -88,6 +89,8 @@ export default async function HomePage() {
           <EmptyState icon={<CalendarIcon />} title="No upcoming matches yet" description="Fixtures appear here after the sports-data sync runs. Streamers can also schedule their own events." />
         )}
       </Section>
+
+      {!upcoming.items.length && <PublicFeedSection title="More fixtures from the public sports feed" mode="upcoming" limit={6} />}
 
       <Section id="latest-videos" title="Latest videos" href="/videos">
         {videos.items.length ? (

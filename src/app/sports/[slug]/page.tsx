@@ -1,3 +1,4 @@
+import { PublicFeedSection } from "@/components/ProviderMatches";
 import type { Metadata } from "next";
 import { hoursAgoIso } from "@/lib/time";
 import Link from "next/link";
@@ -52,6 +53,8 @@ export default async function SportPage({ params }: Props) {
       <Section title="Upcoming" href={`/upcoming?sport=${slug}`}>
         {upcoming.items.length ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{upcoming.items.map((m) => <MatchCard key={m.id} match={m} reminder={{ enabled: Boolean(user), set: reminders.has(m.id) }} />)}</div> : <EmptyState title="No upcoming fixtures" description="Fixtures are imported from the sports-data provider when it is configured." />}
       </Section>
+      {slug !== "esports" && slug !== "pubg-mobile" && <PublicFeedSection sport={slug} title="Latest publicly listed fixtures" mode="upcoming" limit={9} />}
+      {slug === "football" && <p className="my-5 text-sm"><Link href="/standings" className="text-accent underline">View English Premier League table (partial, top 5)</Link></p>}
       {history.items.length > 0 && <div className="mt-8"><TeamFormLeaderboard matches={history.items} sport={slug} /></div>}
       {finished.items.length > 0 && <Section title="Recent results" href={`/completed?sport=${slug}`}><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{finished.items.map((m) => <MatchCard key={m.id} match={m} />)}</div></Section>}
       <Section title="Replays" href={`/videos?sport=${slug}`}>
