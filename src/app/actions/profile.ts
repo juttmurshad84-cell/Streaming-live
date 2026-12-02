@@ -54,10 +54,18 @@ export async function becomeStreamerAction(_p: ActionState, fd: FormData): Promi
     const db = await createSupabaseServerClient();
     if (!db) throw new ActionError("The database is not configured.");
     const { error } = await db.rpc("become_streamer");
-    if (error) return fail("Could not enable streaming for your account.");
+    if (error) {
+      const { logger } = await import("@/lib/log");
+      logger.error("become_streamer RPC failed", { userId: user.id, code: error.code, message: error.message });
+      return fail(error.code === "42501" || error.code === "PGRST301"
+        ? "Database permission denied. Apply the dashboard-access SQL migration and try again."
+        : "Could not enable streamer access. Please try again or check the server logs.");
+    }
+    revalidatePath("/dashboard");
+    revalidatePath("/dashboard/become-streamer");
     revalidatePath("/", "layout");
-    void user;
-    return done("Streaming enabled. You can now create streams.", { redirect: "/dashboard/streams/new" });
+    // The dashboard is the safe landing page. New-stream data is loaded separately.
+    return done("Streaming enabled. Open your dashboard to continue.", { redirect: "/dashboard?streamer=enabled" });
   });
 }
 

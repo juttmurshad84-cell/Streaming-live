@@ -11,6 +11,7 @@ import { streamFormData } from "@/lib/data/forms";
 import { getOwnedStream } from "@/lib/data/streams";
 import { listOwnerStreamRecordings } from "@/lib/data/videos";
 import { formatDateTime } from "@/lib/format";
+import { errMessage, logger } from "@/lib/log";
 
 export const metadata: Metadata = { title: "Edit stream", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -20,11 +21,21 @@ export default async function EditStreamPage({ params, searchParams }: { params:
   const user = await requireRole("streamer", `/dashboard/streams/${id}/edit`);
   const stream = await getOwnedStream(id, user.id, hasRole(user, "moderator"));
   if (!stream) notFound();
-  const [d, recs, sp] = await Promise.all([streamFormData(stream.owner_id), listOwnerStreamRecordings(stream.id), searchParams]);
+  const [d, recordingsResult, sp] = await Promise.all([
+    streamFormData(stream.owner_id),
+    listOwnerStreamRecordings(stream.id).then((rows) => ({ rows, error: false })).catch((error) => {
+      logger.error("edit stream recordings query failed", { streamId: stream.id, error: errMessage(error) });
+      return { rows: [] as Awaited<ReturnType<typeof listOwnerStreamRecordings>>, error: true };
+    }),
+    searchParams,
+  ]);
+  const recs = recordingsResult.rows;
   const platform = stream.source_type.startsWith("platform");
   return (
     <div className="max-w-3xl">
       <PageHeader title="Edit stream" actions={<><Link href={`/watch/${stream.id}`} className="btn-secondary">View page</Link>{platform && stream.status !== "disabled" && <Link href={`/dashboard/go-live?stream=${stream.id}`} className="btn-primary">Go live</Link>}</>} />
+      {recordingsResult.error && <div className="mb-4"><Notice tone="warn" title="Recordings unavailable">Your stream can still be edited, but recording details could not be loaded.</Notice></div>}
+      {d.errors.length > 0 && <div className="mb-4"><Notice tone="warn" title="Some stream settings could not load">Unavailable: {d.errors.join(", ")}.</Notice></div>}
       {sp.created && <div className="mb-4"><Notice tone="ok" title="Stream created">Review the details, then {platform ? "open Go live for your connection details, and " : ""}publish when you’re ready.</Notice></div>}
       {stream.status === "disabled" && <div className="mb-4"><Notice tone="error" title="Disabled by a moderator">This stream cannot be published or broadcast. Contact support to appeal.</Notice></div>}
       <div className="card mb-6 flex flex-wrap items-center justify-between gap-3 p-4">

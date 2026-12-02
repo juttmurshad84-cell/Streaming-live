@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { deleteStreamAction, setPublishedAction } from "@/app/actions/streams";
-import { EmptyState, PageHeader } from "@/components/blocks";
+import { EmptyState, Notice, PageHeader } from "@/components/blocks";
 import { ConfirmAction } from "@/components/ConfirmAction";
 import { StatusBadge } from "@/components/media";
 import { requireRole } from "@/lib/auth";
 import { listOwnerStreams } from "@/lib/data/streams";
 import { formatDateTime } from "@/lib/format";
+import { errMessage, logger } from "@/lib/log";
 
 export const metadata: Metadata = { title: "My streams", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -15,11 +16,17 @@ const SOURCE: Record<string, string> = { platform_rtmps: "OBS (RTMPS)", platform
 
 export default async function MyStreamsPage() {
   const user = await requireRole("streamer", "/dashboard/streams");
-  const streams = await listOwnerStreams(user.id);
+  let streams: Awaited<ReturnType<typeof listOwnerStreams>> = [];
+  let loadFailed = false;
+  try { streams = await listOwnerStreams(user.id); }
+  catch (error) {
+    loadFailed = true;
+    logger.error("my streams query failed", { userId: user.id, error: errMessage(error) });
+  }
   return (
     <div>
       <PageHeader title="My streams" description="Create, schedule and manage your broadcasts." actions={<Link href="/dashboard/streams/new" className="btn-primary">New stream</Link>} />
-      {streams.length === 0 ? <EmptyState title="No streams yet" description="Create a stream to get started." action={<Link href="/dashboard/streams/new" className="btn-primary btn-sm">Create a stream</Link>} /> : (
+      {loadFailed ? <Notice tone="error" title="Streams unavailable">The database could not load your streams. Check the dashboard-access migration, then refresh. No records were changed.</Notice> : streams.length === 0 ? <EmptyState title="No streams yet" description="Create a stream to get started." action={<Link href="/dashboard/streams/new" className="btn-primary btn-sm">Create a stream</Link>} /> : (
         <div className="card divide-y divide-line">
           {streams.map((s) => (
             <div key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4">

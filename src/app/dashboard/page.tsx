@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { EmptyState, PageHeader } from "@/components/blocks";
+import { EmptyState, Notice, PageHeader } from "@/components/blocks";
 import { StatusBadge } from "@/components/media";
 import { StreamerOptIn } from "@/components/StreamerOptIn";
 import { hasRole, requireUser } from "@/lib/auth";
@@ -8,32 +8,47 @@ import { listFollowers, unreadCount } from "@/lib/data/profiles";
 import { listOwnerStreams } from "@/lib/data/streams";
 import { listOwnerRecordings, listOwnerVideos } from "@/lib/data/videos";
 import { formatDateTime, timeAgo } from "@/lib/format";
+import { errMessage, logger } from "@/lib/log";
 
 export const metadata: Metadata = { title: "Dashboard", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ denied?: string; streamer?: string }> }) {
   const user = await requireUser("/dashboard");
   const sp = await searchParams;
   const streamer = hasRole(user, "streamer");
+  // A missing grant or transient Supabase failure must never crash the entire dashboard.
+  // The affected statistic is marked unavailable rather than misreported as zero.
+  const errors: string[] = [];
+  async function load<T>(section: string, task: () => Promise<T>, fallback: T): Promise<T> {
+    try { return await task(); }
+    catch (error) {
+      errors.push(section);
+      logger.error("dashboard data load failed", { section, userId: user.id, error: errMessage(error) });
+      return fallback;
+    }
+  }
   const [unread, streams, videos, recs, followers] = await Promise.all([
-    unreadCount(user.id),
-    streamer ? listOwnerStreams(user.id) : Promise.resolve([]),
-    streamer ? listOwnerVideos(user.id) : Promise.resolve([]),
-    streamer ? listOwnerRecordings(user.id) : Promise.resolve([]),
-    streamer ? listFollowers(user.id) : Promise.resolve([]),
+    load("notifications", () => unreadCount(user.id), 0),
+    streamer ? load("streams", () => listOwnerStreams(user.id), []) : Promise.resolve([]),
+    streamer ? load("videos", () => listOwnerVideos(user.id), []) : Promise.resolve([]),
+    streamer ? load("recordings", () => listOwnerRecordings(user.id), []) : Promise.resolve([]),
+    streamer ? load("followers", () => listFollowers(user.id), []) : Promise.resolve([]),
   ]);
+
   const live = streams.filter((s) => s.status === "live");
   const pending = recs.filter((r) => ["pending", "recording", "processing", "failed"].includes(r.status));
   const stats = [
-    { label: "Followers", value: user.profile.follower_count, href: `/streamer/${user.profile.username}` },
-    { label: "Streams", value: streams.length, href: "/dashboard/streams" },
-    { label: "Videos", value: videos.length, href: "/dashboard/videos" },
-    { label: "Unread notifications", value: unread, href: "/dashboard/notifications" },
+    { label: "Followers", value: errors.includes("followers") ? "—" : user.profile.follower_count, href: `/streamer/${user.profile.username}` },
+    { label: "Streams", value: errors.includes("streams") ? "—" : streams.length, href: "/dashboard/streams" },
+    { label: "Videos", value: errors.includes("videos") ? "—" : videos.length, href: "/dashboard/videos" },
+    { label: "Unread notifications", value: errors.includes("notifications") ? "—" : unread, href: "/dashboard/notifications" },
   ];
   return (
     <div>
       <PageHeader title={`Hi, ${user.profile.display_name}`} description="Your channel at a glance. Numbers are real counts from the database." actions={streamer ? <><Link href="/dashboard/streams/new" className="btn-secondary">New stream</Link><Link href="/dashboard/go-live" className="btn-primary">Go live</Link></> : undefined} />
+      {sp.streamer === "enabled" && <div className="mb-4"><Notice tone="ok" title="Streamer access enabled">Your account is now a streamer. Your Go live and stream management tools are available.</Notice></div>}
+      {errors.length > 0 && <div className="mb-4"><Notice tone="warn" title="Some dashboard information is unavailable">We could not load: {errors.join(", ")}. Your account is still signed in. Please refresh or ask an administrator to review database access.</Notice></div>}
       {sp.denied && <p role="alert" className="mb-4 text-sm text-red-300">You don’t have access to that page.</p>}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map((s) => <Link key={s.label} href={s.href} className="card p-4 transition hover:border-accent/50"><p className="text-xs text-muted">{s.label}</p><p className="mt-1 text-2xl font-bold tabular-nums">{s.value}</p></Link>)}
@@ -55,7 +70,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                   </div>
                 ))}
               </div>
-            ) : <EmptyState title="No streams yet" description="Create your first stream to get connection details for OBS or your browser." action={<Link href="/dashboard/streams/new" className="btn-primary btn-sm">Create a stream</Link>} />}
+            ) : errors.includes("streams") ? null : <EmptyState title="No streams yet" description="Create your first stream to get connection details for OBS or your browser." action={<Link href="/dashboard/streams/new" className="btn-primary btn-sm">Create a stream</Link>} />}
           </section>
           {pending.length > 0 && (
             <section className="mt-6" aria-labelledby="d-rec">
@@ -70,7 +85,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
               </div>
             </section>
           )}
-          <p className="mt-6 text-xs text-muted">{followers.length} follower{followers.length === 1 ? "" : "s"} shown on your channel. ArenaLive does not display estimated or simulated analytics.</p>
+          {!errors.includes("followers") && <p className="mt-6 text-xs text-muted">{followers.length} follower{followers.length === 1 ? "" : "s"} shown on your channel. ArenaLive does not display estimated or simulated analytics.</p>}
         </>
       )}
     </div>

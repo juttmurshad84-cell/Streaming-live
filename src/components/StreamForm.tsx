@@ -15,7 +15,7 @@ export function StreamForm({ sports, matches, stream, platformReady, recordingAl
   sports: Sport[]; matches: MatchOpt[]; stream?: Stream; platformReady: boolean; recordingAllowed: boolean; recordingNote?: string;
 }) {
   const editing = Boolean(stream);
-  const [kind, setKind] = useState<string>("platform_rtmps");
+  const [kind, setKind] = useState<string>(platformReady ? "platform_rtmps" : "external");
   const [sportId, setSportId] = useState(stream?.sport_id ?? "");
   const [url, setUrl] = useState("");
   const [check, setCheck] = useState<Check>(null);
@@ -50,7 +50,7 @@ export function StreamForm({ sports, matches, stream, platformReady, recordingAl
               { v: "external", t: "External source URL", d: "Embed an HLS/DASH/MP4 URL you control, or a YouTube video you have rights to.", off: false },
             ].map((o) => (
               <label key={o.v} className={`card cursor-pointer p-4 transition ${kind === o.v ? "border-accent ring-1 ring-accent" : ""} ${o.off ? "opacity-60" : ""}`}>
-                <input type="radio" name="source_kind" value={o.v} checked={kind === o.v} onChange={() => setKind(o.v)} className="sr-only" />
+                <input type="radio" name="source_kind" value={o.v} checked={kind === o.v} disabled={o.off} onChange={() => setKind(o.v)} className="sr-only" />
                 <span className="block text-sm font-semibold">{o.t}</span><span className="mt-1 block text-xs text-muted">{o.d}</span>
                 {o.off && <span className="mt-2 block text-xs text-amber-300">Streaming provider not configured on this server.</span>}
               </label>

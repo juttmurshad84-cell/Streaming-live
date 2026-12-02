@@ -13,7 +13,8 @@ export default async function NewStreamPage() {
   return (
     <div className="max-w-3xl">
       <PageHeader title="Create a stream" description="Set up the listing first. Nothing is public until you publish it." />
-      {!d.platformReady && <div className="mb-6"><Notice tone="warn" title="Platform broadcasting is not configured">Cloudflare Stream credentials or the Supabase service role are missing on this server, so OBS and browser broadcasting are disabled. You can still add an external source URL. See docs/INTEGRATIONS.md.</Notice></div>}
+      {d.errors.length > 0 && <div className="mb-6"><Notice tone="warn" title="Some form options could not load">Currently unavailable: {d.errors.join(", ")}. Please refresh after database access is corrected. Your account remains active.</Notice></div>}
+      {!d.platformReady && <div className="mb-6"><Notice tone="warn" title="Platform broadcasting is not configured">Direct OBS and browser broadcasting require a connected streaming provider. You can still set up your channel and use an external source URL. No broadcast is simulated.</Notice></div>}
       <StreamForm sports={d.sports} matches={d.matches} platformReady={d.platformReady} recordingAllowed={d.recordingAllowed} recordingNote={d.recordingNote} />
     </div>
   );
