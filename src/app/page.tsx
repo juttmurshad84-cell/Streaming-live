@@ -5,8 +5,9 @@ import { UpcomingStreamShowcase } from "@/components/UpcomingStreamShowcase";
 import { OfficialVideoHighlights } from "@/components/OfficialVideoHighlights";
 import Link from "next/link";
 import { hoursAgoIso } from "@/lib/time";
+import { sportMeta } from "@/lib/sports-meta";
 import { Section } from "@/components/blocks";
-import { MatchCard, SportCard, StreamCard, StreamerCard, VideoCard } from "@/components/cards";
+import { MatchCard, StreamCard, StreamerCard, VideoCard } from "@/components/cards";
 import { StatusBadge } from "@/components/media";
 import { CalendarIcon, PlayIcon } from "@/components/icons";
 
@@ -40,15 +41,17 @@ export default async function HomePage() {
   return (
     <div className="arena-home-page">
       <section className="broadcast-lead" aria-labelledby="featured-title">
-        {hero?.thumbnail_url && <img className="lead-art" src={hero.thumbnail_url} alt="" fetchPriority="high"
-          style={{ objectPosition: `${hero.thumbnail_focus_x ?? 50}% ${hero.thumbnail_focus_y ?? 50}%` }} />}
+        <div className="lead-poster">
+          <img src={hero?.thumbnail_url || (hero?.sport || nextMatch?.sport ? sportMeta(hero?.sport?.slug ?? nextMatch?.sport?.slug).image : "/banners/arena-hero.webp")}
+            alt="" fetchPriority="high" style={{ objectPosition: `${hero?.thumbnail_focus_x ?? 50}% ${hero?.thumbnail_focus_y ?? 50}%` }} />
+        </div>
         <div className="container-page lead-inner">
           <div className="lead-copy">
             {hero ? <StatusBadge status="live" isFixture={hero.isFixture} /> : <span className="lead-label">{nextMatch ? "Next fixture" : "Match centre"}</span>}
             <h1 id="featured-title">{hero?.title ?? nextMatch?.title ?? "Live sports, scores & replays"}</h1>
             <p>{hero ? [hero.sport?.name, hero.owner?.display_name,
               !hero.isFixture && hero.viewers != null ? `${formatCount(hero.viewers) || 0} watching` : null].filter(Boolean).join(" · ")
-              : nextMatch ? `${formatDateTime(nextMatch.starts_at)} UTC` : "Check today’s scores or find the next match."}</p>
+              : nextMatch ? formatDateTime(nextMatch.starts_at) : "Check today’s scores or find the next match."}</p>
             {hero?.description && <p className="line-clamp-2">{hero.description}</p>}
             <div className="lead-actions">
               {hero ? <Link className="lead-primary" href={`/watch/${hero.id}`}><PlayIcon />Watch stream</Link>
@@ -59,13 +62,12 @@ export default async function HomePage() {
         </div>
       </section>
       <div className="container-page arena-home-content">
-      {upcoming.items.length > 0 && <aside className="fixture-strip" aria-label="Next fixtures">
-        <Link href="/upcoming" className="fixture-strip-heading">Up next <span aria-hidden>→</span></Link>
-        {upcoming.items.slice(0, 3).map(m => <Link key={m.id} href={`/matches/${m.id}`} className="fixture-strip-item">
-          <time dateTime={m.starts_at}>{formatDateTime(m.starts_at)} UTC</time>
-          <strong>{m.title}</strong>
-        </Link>)}
-      </aside>}
+      <nav className="sport-index" aria-label="Browse sports">
+        <Link href="/sports" className="sport-index-all">All sports →</Link>
+        {sports.map(sport => <Link key={sport.id} href={`/sports/${sport.slug}`}>{sport.name}</Link>)}
+      </nav>
+      <div className="broadcast-desk">
+      <div className="broadcast-programme">
       <Section id="live-now" title={live.items.length > (hero ? 1 : 0) ? "Live now" : "Upcoming broadcasts"} href="/live">
         {live.items.length > (hero ? 1 : 0) ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{live.items.slice(hero ? 1 : 0, 8).map((s) => <StreamCard key={s.id} stream={s} />)}</div>
@@ -74,6 +76,19 @@ export default async function HomePage() {
         )}
       </Section>
 
+      </div>
+      <aside className="programme-guide" aria-labelledby="guide-heading">
+        <div className="guide-heading"><CalendarIcon /><h2 id="guide-heading">Match guide</h2></div>
+        <ol>{upcoming.items.slice(0,4).map(m => <li key={m.id}>
+          <Link href={`/matches/${m.id}`}>
+            <time dateTime={m.starts_at}>{formatDateTime(m.starts_at)}</time>
+            <strong>{m.title}</strong><small>{m.competition?.name ?? m.sport?.name}</small>
+          </Link>
+        </li>)}</ol>
+        {upcoming.items.length === 0 && <p className="guide-empty">Explore the fixture calendar for upcoming games across sports.</p>}
+        <Link className="guide-link" href="/upcoming">Full schedule →</Link>
+      </aside>
+      </div>
       <LiveSportsHome />
 
       <Section id="upcoming" title="Upcoming matches" href="/upcoming">
@@ -88,10 +103,6 @@ export default async function HomePage() {
         <OfficialVideoHighlights />
         <PmgcCoverage />
         {videos.items.length > 0 && <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{videos.items.map(v=><VideoCard key={v.id} video={v}/>)}</div>}
-      </Section>
-
-      <Section id="browse-sports" title="Browse sports" href="/sports">
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">{sports.map((s) => <SportCard key={s.id} sport={s} />)}</div>
       </Section>
 
       {trending.length > 0 && (

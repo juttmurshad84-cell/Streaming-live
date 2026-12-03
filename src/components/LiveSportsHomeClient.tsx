@@ -118,7 +118,10 @@ export function LiveSportsHomeClient({ initial, initialFeed }: { initial: EspnMa
   showing.splice(1,0,cricket || {key:"cricket",sport:"cricket",league:"",label:"Cricket",status:"",empty:true,
     home:{name:""},away:{name:""},score:"",detail:"",details:"/upcoming?sport=cricket"});
   return <>
-    <p className="text-xs text-muted">ESPN and TheSportsDB · Today (UTC) · Auto-checks about every 25s while tab is active{checked ? ` · Last checked ${new Date(checked).toLocaleTimeString()}` : ""}{error ? " · Connection unavailable; showing last known scores" : ""}. ~ soccer clock seconds are estimates, not official.</p>
+
     {showing.length ? <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{showing.map(c => <MiniCard key={c.key} m={c} />)}</div> : <div className="card p-5 text-sm text-muted">No verified match data returned for these selected leagues today. Explore all leagues and dates in the Match Centre.</div>}
+    <details className="score-info"><summary>Score updates & sources</summary>
+    <p className="text-xs text-muted">ESPN and TheSportsDB · Today (UTC) · Auto-checks about every 25s while tab is active{checked ? ` · Last checked ${new Date(checked).toLocaleTimeString()}` : ""}{error ? " · Connection unavailable; showing last known scores" : ""}. ~ soccer clock seconds are estimates, not official.</p>
+    </details>
   </>;
 }

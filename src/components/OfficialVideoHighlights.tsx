@@ -12,16 +12,22 @@ const officialVideos = [
 ];
 
 export function OfficialVideoHighlights() {
-  return <div className="mb-7">
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-muted">Official replays, highlights and archive links from the original publishers.</p><span className="chip">Verified sources</span></div>
-    <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{officialVideos.map(v =>
-      <Link href={v.href} target="_blank" rel="noopener noreferrer" key={v.id} className="arena-video-card group block">
-        <div className="relative aspect-video overflow-hidden rounded-2xl border border-line bg-surface">
-          <img src={v.id.length === 11 ? `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg` : v.artwork} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" />
-          <span className="absolute bottom-2 right-2 rounded bg-black/80 px-2 py-1 text-[11px] font-medium text-white">{v.kind}</span>
-        </div>
-        <div className="mt-3"><h3 className="line-clamp-2 text-sm font-semibold leading-snug group-hover:text-accent">{v.title}</h3><p className="mt-1 text-xs text-muted">{v.source} · {v.date} · {v.sport}</p><p className="mt-1 text-xs font-semibold text-accent">Watch on official source ↗</p></div>
-      </Link>
-    )}</div>
-  </div>;
+  return (
+    <div className="replay-desk">
+      {officialVideos.map((v, index) => (
+        <Link href={v.href} target="_blank" rel="noopener noreferrer" key={v.id}
+          className={index === 0 ? "replay-lead" : "replay-row"}>
+          <div className="replay-still">
+            <img src={v.id === "w1tTwxwIGP0" ? "/pmgc-coverage/red-day-2.webp" : v.id === "lfmKgnct9Mo" ? "/pmgc-coverage/green-day-2.webp" : v.id.length === 11 ? `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg` : v.artwork} alt="" loading="lazy" />
+          </div>
+          <div className="replay-copy">
+            <small>{v.sport} · {v.kind}</small>
+            <h3>{v.title}</h3>
+            <p>{v.source} · {v.date}</p>
+            {index === 0 && <span>Watch on official source ↗</span>}
+          </div>
+        </Link>
+      ))}
+    </div>
+  );
 }

@@ -24,15 +24,27 @@ export async function HomeUpcomingFixtures({hasLocal}:{hasLocal:boolean}) {
   }
   const matches=selectUpcoming(rows,Date.now());
   if(!matches.length) return hasLocal ? null : <p className="text-sm text-muted">Upcoming fixtures are currently unavailable.</p>;
-  return <div className="grid gap-3 w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">{matches.map(m=>
-    <Link href={m.href} key={m.href} className="fixture-card card flex min-h-48 min-w-0 flex-col justify-between p-4 hover:border-accent/50">
-      <span className="flex justify-between gap-2 text-xs text-muted"><span className="truncate">{m.league}</span><span>UPCOMING</span></span>
-      <span className="flex items-center justify-between gap-2 text-sm font-medium">
-        <span className="flex min-w-0 items-center gap-1.5">{m.homeLogo && <img alt="" src={m.homeLogo} className="h-6 w-6 shrink-0 object-contain"/>}<span className="truncate">{m.home}</span><TeamCountryFlag teamName={m.home} league={m.league}/></span>
-        <strong>vs</strong>
-        <span className="flex min-w-0 items-center gap-1.5"><TeamCountryFlag teamName={m.away} league={m.league}/><span className="truncate">{m.away}</span>{m.awayLogo && <img alt="" src={m.awayLogo} className="h-6 w-6 shrink-0 object-contain"/>}</span>
-      </span>
-      <span className="text-xs text-accent">{new Date(m.date).toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit",timeZone:"UTC"})} UTC</span>
-    </Link>
-  )}</div>;
+  return <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    {matches.map(m => {
+      const starts = new Date(m.date);
+      return <Link href={m.href} key={m.href} className="match-ticket">
+        <time dateTime={m.date} className="ticket-date">
+          <span>{starts.toLocaleDateString("en-GB", { month: "short", timeZone: "UTC" })}</span>
+          <strong>{starts.getUTCDate()}</strong>
+          <span>{starts.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" })}</span>
+          <small>UTC</small>
+        </time>
+        <div className="ticket-match">
+          <small>{m.league}</small>
+          {[[m.home, m.homeLogo], [m.away, m.awayLogo]].map(([name, logo], index) => (
+            <div className="ticket-team" key={index}>
+              {logo && <img src={logo} alt="" loading="lazy" />}
+              <strong>{name}</strong><TeamCountryFlag teamName={name ?? undefined} league={m.league} />
+            </div>
+          ))}
+          <span className="ticket-link">Match details →</span>
+        </div>
+      </Link>;
+    })}
+  </div>;
 }

@@ -13,7 +13,7 @@ function optimizable(src: string) {
   }
 }
 
-/** 16:9 thumbnail with focal-point positioning, lazy loading and a generated sport-themed fallback (no stock imagery). */
+/** 16:9 thumbnail with focal-point positioning, lazy loading and local sport artwork as a fallback. */
 export function Thumbnail({ src, alt, focusX = 50, focusY = 50, sportSlug, priority, sizes = "(min-width:1024px) 25vw, (min-width:640px) 50vw, 100vw", className, children }: {
   src?: string | null; alt?: string | null; focusX?: number; focusY?: number; sportSlug?: string | null; priority?: boolean; sizes?: string; className?: string; children?: React.ReactNode;
 }) {
@@ -28,10 +28,8 @@ export function Thumbnail({ src, alt, focusX = 50, focusY = 50, sportSlug, prior
           <img src={src} alt={alt ?? ""} loading={priority ? "eager" : "lazy"} decoding="async" style={pos} className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
         )
       ) : (
-        <div role="img" aria-label={alt || "Thumbnail placeholder"} className="absolute inset-0 grid place-items-center" style={{ background: `linear-gradient(135deg, ${meta.from}, ${meta.to})` }}>
-          <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "repeating-linear-gradient(115deg, rgb(255 255 255 / .08) 0 2px, transparent 2px 22px)" }} />
-          <span className="relative text-5xl drop-shadow-lg sm:text-6xl" aria-hidden>{meta.emoji}</span>
-        </div>
+        <img src={meta.image} alt="" loading={priority ? "eager" : "lazy"} decoding="async"
+          className="absolute inset-0 h-full w-full object-cover" />
       )}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
       {children}

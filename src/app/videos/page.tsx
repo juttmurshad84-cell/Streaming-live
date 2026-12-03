@@ -20,9 +20,14 @@ export default async function VideosPage({ searchParams }: { searchParams: Searc
   const [sports, res] = await Promise.all([listSports(), listPublicVideos({ ...filters, sort, since, page })]);
   const showCoverage = page===1 && !since && !filters.q && (!filters.sport || ["esports","pubg-mobile"].includes(filters.sport));
   return (
-    <div className="container-page py-8">
+    <div className="catalogue container-page py-8">
       <PageHeader eyebrow="Replays" title="Videos" description="Public replays of recorded broadcasts. Unlisted and private videos never appear here." />
+      <div className="catalogue-layout">
+      <aside aria-label="Filters"><h2>Filters</h2>
       <FilterBar action="/videos" sports={sports} values={{ ...filters, sort }} showLanguage={false} sorts={[{ value: "newest", label: "Newest" }, { value: "views", label: "Most viewed" }]} />
+      </aside>
+      <div className="catalogue-results">
+
       {page === 1 && !since && !filters.q && !filters.sport && <OfficialVideoHighlights />}
       {showCoverage && <PmgcCoverage />}
       {res.items.length ? (
@@ -31,6 +36,8 @@ export default async function VideosPage({ searchParams }: { searchParams: Searc
         <EmptyState icon={<VideoIcon />} title="No videos found" description="Replays appear after a recorded broadcast finishes processing." />
       )}
       <Pagination page={res.page} total={res.total} pageSize={res.pageSize} basePath="/videos" params={{ ...filters, sort: get("sort"), since }} />
+      </div>
+      </div>
     </div>
   );
 }
