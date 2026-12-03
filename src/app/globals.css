@@ -313,3 +313,144 @@ html[data-theme="light"] {
 html[data-theme="light"] .arena-ticker { background: #eaf0f9; border-color: #dae4f1; }
 html[data-theme="light"] .arena-ticker-item { color: #132139; }
 html[data-theme="light"] .arena-ticker-score { color: #65a30d; }
+
+/* ===== Premium broadcast additions ===== */
+.arena-fade-in {
+  animation: arenaFadeIn 0.6s ease-out both;
+}
+@keyframes arenaFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Upcoming match as a clean broadcast row (not a card) */
+.arena-match-row {
+  display: grid;
+  grid-template-columns: 72px 1fr 120px 150px 140px auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.875rem 1rem;
+  border-radius: 1rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-card);
+  transition: background 0.2s, border-color 0.2s;
+}
+.arena-match-row:hover {
+  background: var(--color-card-hover);
+  border-color: rgb(56 189 248 / 0.4);
+}
+.arena-match-time {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+.arena-match-time strong { color: var(--color-fg); }
+.arena-match-teams {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+.arena-match-team {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.arena-match-team strong {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--color-fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.arena-match-team img {
+  width: 24px; height: 24px; border-radius: 50%; object-fit: cover;
+  border: 1px solid var(--color-line); background: var(--color-surface);
+}
+.arena-match-league {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+.arena-match-status {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+.arena-match-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Premium video thumbnail item */
+.arena-video-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+}
+.arena-video-thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  border-radius: 1rem;
+  border: 1px solid var(--color-line);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.arena-video-thumb img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 0.4s ease;
+}
+.arena-video-item:hover .arena-video-thumb img { transform: scale(1.04); }
+.arena-video-duration {
+  position: absolute; right: 0.5rem; bottom: 0.5rem;
+  border-radius: 0.375rem; background: rgb(0 0 0 / 0.75);
+  padding: 0.125rem 0.5rem; font-size: 0.75rem; font-weight: 700;
+  color: #fff; backdrop-blur: 4px;
+}
+.arena-video-title {
+  font-size: 0.9375rem; font-weight: 700; color: var(--color-fg);
+  line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.arena-video-item:hover .arena-video-title { color: var(--color-accent); }
+.arena-video-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.75rem; color: var(--color-muted);
+}
+.arena-video-meta .views { font-variant-numeric: tabular-nums; }
+
+/* Section premium wrapper */
+.arena-section-premium {
+  margin-top: 3rem;
+}
+
+/* Premium stream card tweaks */
+.arena-stream-item {
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.arena-stream-item:hover {
+  transform: translateY(-2px);
+}
+
+/* Light theme overrides */
+html[data-theme="light"] .arena-match-row { border-color: #dae4f1; background: #ffffff; }
+html[data-theme="light"] .arena-match-row:hover { border-color: #65a30d; background: #f5f8fe; }
+html[data-theme="light"] .arena-match-time { color: #53657e; }
+html[data-theme="light"] .arena-match-time strong { color: #132139; }
+html[data-theme="light"] .arena-match-team strong { color: #132139; }
+html[data-theme="light"] .arena-match-league { color: #53657e; }
+html[data-theme="light"] .arena-match-status { color: #65a30d; }
+html[data-theme="light"] .arena-video-thumb { background: #eaf0f9; border-color: #dae4f1; }
+html[data-theme="light"] .arena-video-title { color: #132139; }
+html[data-theme="light"] .arena-video-title:hover { color: #075db1; }
+html[data-theme="light"] .arena-video-meta { color: #53657e; }

@@ -5,12 +5,11 @@ import { UpcomingStreamShowcase } from "@/components/UpcomingStreamShowcase";
 import Link from "next/link";
 import { hoursAgoIso } from "@/lib/time";
 import { Section } from "@/components/blocks";
-import { MatchCard, SportCard, StreamCard, StreamerCard, VideoCard } from "@/components/cards";
+import { MatchCard, SportCard, StreamCard, VideoCard } from "@/components/cards";
 import { StatusBadge, Thumbnail } from "@/components/media";
 import { CalendarIcon, PlayIcon, VideoIcon } from "@/components/icons";
 
 import { listMatches, reminderSet } from "@/lib/data/matches";
-import { listFeaturedStreamers } from "@/lib/data/profiles";
 import { listSportsWithCounts } from "@/lib/data/sports";
 import { listPublicStreams, listTrendingStreams } from "@/lib/data/streams";
 import { listPublicVideos } from "@/lib/data/videos";
@@ -20,14 +19,13 @@ import { getCurrentUser } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [user, live, sports, trending, upcoming, videos, streamers] = await Promise.all([
+  const [user, live, sports, trending, upcoming, videos] = await Promise.all([
     getCurrentUser(),
     listPublicStreams({ status: "live", sort: "viewers", pageSize: 8 }),
     listSportsWithCounts(),
     listTrendingStreams(6),
-    listMatches({ status: "upcoming", from: hoursAgoIso(3), pageSize: 6 }),
+    listMatches({ status: "upcoming", from: hoursAgoIso(3), pageSize: 8 }),
     listPublicVideos({ sort: "newest", pageSize: 8 }),
-    listFeaturedStreamers(6),
   ]);
 
   const reminders = await reminderSet(user?.id ?? null, upcoming.items.map((m) => m.id));
@@ -45,7 +43,7 @@ export default async function HomePage() {
   return (
     <div className="container-page">
       {/* Broadcast ticker strip */}
-      <div className="arena-ticker mb-6">
+      <div className="arena-ticker mb-6 arena-fade-in">
         <div className="ticker-track">
           {ticker.map((t, i) => (
             <div key={i} className="arena-ticker-item">
@@ -66,7 +64,7 @@ export default async function HomePage() {
         </div>
       </div>
 
-      <section aria-label="Featured" className="pt-6 sm:pt-8">
+      <section aria-label="Featured" className="pt-6 sm:pt-8 arena-fade-in">
         {hero ? (
           <div className="arena-studio-hero grid overflow-hidden lg:grid-cols-[1.7fr_1fr]">
             <div className="studio-glow" aria-hidden />
@@ -85,7 +83,7 @@ export default async function HomePage() {
             </div>
           </div>
         ) : (
-          <div className="arena-studio-hero relative overflow-hidden rounded-3xl border border-line p-8 shadow-card sm:p-12 lg:py-16 z-10">
+          <div className="arena-studio-hero relative overflow-hidden rounded-3xl border border-line p-8 shadow-card sm:p-12 lg:py-16 z-10 arena-fade-in">
             <p className="text-xs font-semibold uppercase tracking-widest text-volt">ArenaLive</p>
             <h1 className="arena-display mt-2 max-w-2xl text-3xl font-bold tracking-tight sm:text-5xl">Live sports, fixtures and replays in one place.</h1>
             <p className="mt-3 max-w-xl text-muted">Nothing is live right now. {nextMatch ? <>Next up: <strong className="text-fg">{nextMatch.title}</strong> — {formatDateTime(nextMatch.starts_at)} UTC.</> : "Check back soon, or browse replays below."}</p>
@@ -97,7 +95,7 @@ export default async function HomePage() {
         )}
       </section>
 
-      <Section id="live-now" title="Live now" href="/live" live>
+      <Section id="live-now" title="Live now" href="/live" live className="arena-section-premium arena-fade-in">
         {live.items.length > (hero ? 1 : 0) ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{live.items.slice(hero ? 1 : 0, 8).map((s) => <StreamCard key={s.id} stream={s} priority />)}</div>
         ) : (
@@ -107,26 +105,35 @@ export default async function HomePage() {
 
       <LiveSportsHome />
 
-      <Section id="browse-sports" title="Browse sports" href="/sports">
+      <Section id="browse-sports" title="Browse sports" href="/sports" className="arena-section-premium arena-fade-in">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">{sports.map((s) => <SportCard key={s.id} sport={s} />)}</div>
       </Section>
 
       {trending.length > 0 && (
-        <Section id="trending" title="Trending" href="/live?sort=viewers">
+        <Section id="trending" title="Trending" href="/live?sort=viewers" className="arena-section-premium arena-fade-in">
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{trending.map((s) => <StreamCard key={s.id} stream={s} />)}</div>
         </Section>
       )}
 
-      <Section id="upcoming" title="Upcoming matches" href="/upcoming">
-        <HomeUpcomingFixtures hasLocal={upcoming.items.length > 0} />
-        {upcoming.items.length ? (
-          <div className="grid gap-4 w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-h-48">{upcoming.items.map((m) => <MatchCard key={m.id} match={m} reminder={{ enabled: Boolean(user), set: reminders.has(m.id) }} />)}</div>
-        ) : null}
+      {/* Upcoming matches — proper broadcast scoreboard section */}
+      <Section id="upcoming" title="Upcoming matches" href="/upcoming" className="arena-section-premium arena-fade-in">
+        {upcoming.items.length > 0 ? (
+          <div className="space-y-2">
+            {upcoming.items.map((m) => (
+              <MatchCard key={m.id} match={m} reminder={{ enabled: Boolean(user), set: reminders.has(m.id) }} />
+            ))}
+          </div>
+        ) : (
+          <HomeUpcomingFixtures hasLocal={false} />
+        )}
       </Section>
 
-      <Section id="latest-videos" title="Latest videos" href="/videos">
+      {/* Latest videos — premium thumbnail section */}
+      <Section id="latest-videos" title="Latest videos" href="/videos" className="arena-section-premium arena-fade-in">
         <PmgcCoverage />
-        {videos.items.length > 0 && <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{videos.items.map(v => <VideoCard key={v.id} video={v} />)}</div>}
+        {videos.items.length > 0 && (
+          <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{videos.items.map((v) => <VideoCard key={v.id} video={v} />)}</div>
+        )}
       </Section>
     </div>
   );

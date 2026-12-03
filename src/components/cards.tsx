@@ -14,8 +14,8 @@ export function StreamCard({ stream, priority }: { stream: Stream; priority?: bo
   const m = stream.match;
   const isLive = stream.status === "live" && !stream.isFixture;
   return (
-    <article className="group">
-      <Link href={`/watch/${stream.id}`} className={cn("block overflow-hidden rounded-2xl border border-line bg-card shadow-card transition duration-200 hover:bg-card-hover", isLive ? "border-live/60 hover:border-live arena-card-live" : "hover:border-accent/50")}>
+    <article className={`group arena-stream-item ${isLive ? "arena-card-live" : ""}`}>
+      <Link href={`/watch/${stream.id}`} className="block overflow-hidden rounded-2xl border border-line bg-card shadow-card transition duration-200 hover:bg-card-hover hover:border-accent/50">
         <Thumbnail src={stream.thumbnail_url} alt={stream.thumbnail_alt || stream.title} focusX={stream.thumbnail_focus_x} focusY={stream.thumbnail_focus_y} sportSlug={stream.sport?.slug} priority={priority}>
           <div className="absolute left-2.5 top-2.5 flex items-center gap-1.5"><StatusBadge status={stream.status} isFixture={stream.isFixture} /></div>
           <div className="absolute right-2.5 top-2.5 grid h-7 w-7 place-items-center rounded-full bg-black/60 text-sm backdrop-blur"><SportEmoji slug={stream.sport?.slug} /></div>
@@ -45,21 +45,19 @@ export function StreamCard({ stream, priority }: { stream: Stream; priority?: bo
 
 export function VideoCard({ video }: { video: Video }) {
   return (
-    <article className="group">
+    <article className="group arena-video-item">
       <Link href={`/videos/${video.id}`} className="block">
-        <Thumbnail src={video.thumbnail_url} alt={video.thumbnail_alt || video.title} focusX={video.thumbnail_focus_x} focusY={video.thumbnail_focus_y} sportSlug={video.sport?.slug} className="rounded-2xl border border-line">
-          {video.duration_seconds ? <span className="absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 text-xs font-medium tabular-nums">{formatDuration(video.duration_seconds)}</span> : null}
-          {video.isFixture && <span className="absolute left-2.5 top-2.5"><StatusBadge status="" isFixture /></span>}
-        </Thumbnail>
-        <div className="mt-3 flex gap-3">
-          {video.owner && <Avatar src={video.owner.avatar_url} name={video.owner.display_name} size={36} />}
-          <div className="min-w-0">
-            <h3 className="line-clamp-2 text-sm font-semibold leading-snug group-hover:text-accent">{video.title}</h3>
-            <p className="mt-0.5 truncate text-xs text-muted">{video.owner?.display_name}</p>
-            <p className="text-xs text-muted">
-              {!video.isFixture && <>{formatCount(video.view_count) || 0} views · </>}{timeAgo(video.published_at)}{video.sport && <> · {video.sport.name}</>}
-            </p>
-          </div>
+        <div className="arena-video-thumb">
+          <Thumbnail src={video.thumbnail_url} alt={video.thumbnail_alt || video.title} focusX={video.thumbnail_focus_x} focusY={video.thumbnail_focus_y} sportSlug={video.sport?.slug} className="absolute inset-0 h-full w-full">
+            {video.duration_seconds ? <span className="absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 text-xs font-medium tabular-nums">{formatDuration(video.duration_seconds)}</span> : null}
+            {video.isFixture && <span className="absolute left-2.5 top-2.5"><StatusBadge status="" isFixture /></span>}
+          </Thumbnail>
+        </div>
+        <h3 className="arena-video-title">{video.title}</h3>
+        <div className="arena-video-meta">
+          <span className="views">{!video.isFixture && <>{formatCount(video.view_count) || 0} views</>}</span>
+          <span>{timeAgo(video.published_at)}</span>
+          {video.sport && <span>· {video.sport.name}</span>}
         </div>
       </Link>
     </article>
@@ -68,35 +66,42 @@ export function VideoCard({ video }: { video: Video }) {
 
 export function MatchCard({ match, reminder }: { match: Match; reminder?: { enabled: boolean; set: boolean } }) {
   const showScore = match.home_score != null && match.away_score != null && match.status !== "scheduled";
+  const home = match.home_team?.name ?? "TBC";
+  const away = match.away_team?.name ?? "TBC";
   return (
-    <article className="arena-card flex flex-col gap-3 p-4 transition hover:border-accent/50">
-      <div className="flex items-center justify-between gap-2 text-xs text-muted">
-        <span className="flex min-w-0 items-center gap-1.5"><SportEmoji slug={match.sport?.slug} /><span className="truncate">{match.competition?.name ?? match.sport?.name}</span></span>
-        <StatusBadge status={match.status} isFixture={match.isFixture} />
-      </div>
-      <Link href={`/matches/${match.id}`} className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-xl py-1 hover:bg-card-hover">
-        <div className="flex min-w-0 flex-col items-center gap-1.5 text-center"><TeamLogo team={match.home_team} size={44} /><span className="line-clamp-2 text-sm font-medium"><span className="inline-flex items-center justify-center gap-1.5"><TeamCountryFlag country={match.home_team?.country} teamName={match.home_team?.name}/><span>{match.home_team?.name ?? "TBC"}</span></span></span></div>
-        <div className="arena-score-cell text-center">
-          {showScore ? (
-            <>
-              <span className="arena-score-value">{match.home_score}<span className="mx-1 text-muted">–</span>{match.away_score}</span>
-              {match.status === "live" && match.period && <span className="arena-score-status text-live">{match.period}</span>}
-            </>
-          ) : (
-            <span className="arena-score-status text-muted">vs</span>
-          )}
+    <Link href={`/matches/${match.id}`} className="arena-match-row arena-fade-in group" aria-label={`${home} vs ${away}`}>
+      <time dateTime={match.starts_at} className="arena-match-time">
+        {match.status === "scheduled" ? <Countdown to={match.starts_at} /> : <span>{formatDateTime(match.starts_at)}</span>}
+      </time>
+      <div className="arena-match-teams">
+        <div className="arena-match-team">
+          {match.home_team?.logo_url && <img src={match.home_team.logo_url} alt="" />}
+          <strong>{home}</strong>
+          <TeamCountryFlag country={match.home_team?.country} teamName={match.home_team?.name} />
         </div>
-        <div className="flex min-w-0 flex-col items-center gap-1.5 text-center"><TeamLogo team={match.away_team} size={44} /><span className="line-clamp-2 text-sm font-medium"><span className="inline-flex items-center justify-center gap-1.5"><TeamCountryFlag country={match.away_team?.country} teamName={match.away_team?.name}/><span>{match.away_team?.name ?? "TBC"}</span></span></span></div>
-      </Link>
-      <div className="flex items-center justify-between gap-2 border-t border-line pt-3 text-xs text-muted">
-        <div>
-          <time dateTime={match.starts_at} suppressHydrationWarning>{formatDateTime(match.starts_at)}</time>
-          {match.status === "scheduled" && <div className="text-fg"><Countdown to={match.starts_at} /></div>}
+        <span className="text-fg/50 text-xs">vs</span>
+        <div className="arena-match-team">
+          {match.away_team?.logo_url && <img src={match.away_team.logo_url} alt="" />}
+          <strong>{away}</strong>
+          <TeamCountryFlag country={match.away_team?.country} teamName={match.away_team?.name} />
         </div>
-        <div className="flex flex-wrap items-center justify-end gap-2">{match.status === "scheduled" && reminder && <ReminderButton matchId={match.id} initial={reminder.set} enabled={reminder.enabled} />}
-          <Link href={`/watch-match/local/${match.id}`} className="rounded-lg border border-line px-2 py-1 text-[11px] font-semibold text-accent hover:border-accent">Watch · Soon</Link></div>
       </div>
-    </article>
+      <span className="arena-match-league">{match.competition?.name ?? match.sport?.name}</span>
+      <div className="arena-match-status hidden sm:block">
+        {showScore ? (
+          <>
+            <span className="arena-score-value">{match.home_score}<span className="mx-1 text-muted">–</span>{match.away_score}</span>
+            {match.status === "live" && match.period && <span className="arena-score-status text-live">{match.period}</span>}
+          </>
+        ) : (
+          <span className="arena-score-status text-muted">vs</span>
+        )}
+      </div>
+      <div className="arena-match-actions">
+        {match.status === "scheduled" && reminder && <ReminderButton matchId={match.id} initial={reminder.set} enabled={reminder.enabled} />}
+        <Link href={`/watch-match/local/${match.id}`} className="rounded-lg border border-line px-2.5 py-1 text-[11px] font-semibold text-accent hover:border-accent group-hover:bg-accent/5">Watch</Link>
+      </div>
+    </Link>
   );
 }
 
