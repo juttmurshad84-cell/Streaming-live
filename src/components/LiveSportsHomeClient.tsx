@@ -42,7 +42,7 @@ function MiniCard({m}:{m:Card}) {
     <span className="truncate" title={team.name}>{team.short || team.name}</span>
     <ScoreFlag team={team} league={m.league} />
   </span>;
-  return <article className="card flex h-32 min-w-0 flex-col justify-between p-4">
+  return <article className="score-card card flex h-32 min-w-0 flex-col justify-between p-4">
     <div className="flex items-center justify-between gap-2 text-xs"><span className="truncate text-muted">{m.label}</span><span className={m.status==="LIVE" ? "shrink-0 font-bold text-red-300" : "shrink-0 text-muted"}>{m.status==="LIVE" ? "● LIVE" : m.status}</span></div>
     {m.empty ? <p className="text-sm text-muted">No cricket fixture reported</p> : <Link href={m.details} className="flex min-w-0 items-center justify-between gap-2 text-sm hover:text-accent">
       {side(m.home,false)}

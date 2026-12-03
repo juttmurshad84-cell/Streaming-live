@@ -6,7 +6,7 @@ export function FilterBar({ action, sports, values, sorts, showLanguage = true, 
   action: string; sports?: Sport[]; values: Record<string, string | undefined>; sorts?: { value: string; label: string }[]; showLanguage?: boolean; showSearch?: boolean;
 }) {
   return (
-    <form action={action} className="card mb-6 flex flex-wrap items-end gap-3 p-3 sm:p-4">
+    <form action={action} className="filter-panel card mb-6 flex flex-wrap items-end gap-3 p-3 sm:p-4">
       {showSearch && (
         <div className="min-w-48 flex-1">
           <label htmlFor="f-q" className="mb-1 block text-xs font-medium text-muted">Search</label>

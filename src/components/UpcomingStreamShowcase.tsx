@@ -5,7 +5,7 @@ const previews = [
     sport: "Esports",
     title: "PMGC 2026 · Last Chance",
     subtitle: "5–6 Dec 2026 · PUBG Mobile Global Championship",
-    art: "/upcoming-live/pmgc-2026-last-chance-live.png",
+    art: "/event-thumbnails/pmgc-2026.webp",
     href: "/pubg-mobile/watch",
     cta: "Watch details",
   },
@@ -13,7 +13,7 @@ const previews = [
     sport: "Cricket",
     title: "ICC CWC Qualifier Play-off 2026",
     subtitle: "4–21 Dec 2026 · Official fixtures & results",
-    art: "/upcoming-live/icc-cwc-qualifier-playoff-2026.png",
+    art: "/event-thumbnails/icc-qualifier-2026.webp",
     href: "/streaming-soon",
     cta: "View schedule",
   },
@@ -21,7 +21,7 @@ const previews = [
     sport: "Football",
     title: "UEFA Champions League · Matchday 6",
     subtitle: "8–9 Dec 2026 · Match fixtures & viewing information",
-    art: "/upcoming-live/uefa-champions-league-matchday-6.png",
+    art: "/event-thumbnails/ucl-matchday-2026.webp",
     href: "/streaming-soon",
     cta: "View schedule",
   },
@@ -29,7 +29,7 @@ const previews = [
     sport: "Basketball",
     title: "NBA 2026–27 · Upcoming games",
     subtitle: "December 2026 · Schedule & broadcasters",
-    art: "/upcoming-live/nba-2026-27-upcoming-games.png",
+    art: "/event-thumbnails/nba-2026-season.webp",
     href: "/streaming-soon",
     cta: "View schedule",
   },
@@ -44,7 +44,7 @@ export function UpcomingStreamShowcase(_props: { streams?: unknown; matches?: un
         <p className="text-sm text-muted">
           Upcoming matches and official event schedules. Actual video streams are available only when the rights holder goes live.
         </p>
-        <span className="chip">Upcoming · 4 events</span>
+        
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {previews.map((p) => (
@@ -60,7 +60,7 @@ export function UpcomingStreamShowcase(_props: { streams?: unknown; matches?: un
                 loading="lazy"
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
-              <div className="arena-upcoming-media-overlay"><span className="arena-upcoming-broadcast">UPCOMING / {p.sport.toUpperCase()}</span><span className="arena-upcoming-play" aria-hidden="true">↗</span></div>
+              <div className="arena-upcoming-media-overlay"><span className="arena-upcoming-broadcast">{p.sport}</span></div>
             </div>
             <div className="arena-card-body flex flex-1 flex-col gap-1 p-4">
               <h3 className="arena-card-title line-clamp-2 text-sm font-bold group-hover:text-accent">{p.title}</h3>

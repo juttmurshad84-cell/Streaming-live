@@ -19,9 +19,9 @@ export function StreamCard({ stream, priority }: { stream: Stream; priority?: bo
           <div className="absolute left-2.5 top-2.5 flex items-center gap-1.5"><StatusBadge status={stream.status} isFixture={stream.isFixture} /></div>
           <div className="absolute right-2.5 top-2.5 grid h-7 w-7 place-items-center rounded-full bg-black/60 text-sm backdrop-blur"><SportEmoji slug={stream.sport?.slug} /></div>
           {stream.status === "live" && !stream.isFixture && stream.viewers != null && (
-            <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-md bg-black/70 px-2 py-0.5 text-xs font-medium backdrop-blur"><EyeIcon width={13} height={13} />{formatCount(stream.viewers) || 0}</span>
+            <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-md bg-black/70 text-white px-2 py-0.5 text-xs font-medium backdrop-blur"><EyeIcon width={13} height={13} />{formatCount(stream.viewers) || 0}</span>
           )}
-          {stream.status === "live" && stream.started_at && <span className="absolute bottom-2.5 right-2.5 rounded-md bg-black/70 px-2 py-0.5 text-xs font-medium tabular-nums backdrop-blur" suppressHydrationWarning>{liveDuration(stream.started_at)}</span>}
+          {stream.status === "live" && stream.started_at && <span className="absolute bottom-2.5 right-2.5 rounded-md bg-black/70 text-white px-2 py-0.5 text-xs font-medium tabular-nums backdrop-blur" suppressHydrationWarning>{liveDuration(stream.started_at)}</span>}
         </Thumbnail>
         <div className="arena-stream-card-copy space-y-2 p-3.5">
           <h3 className="line-clamp-2 text-sm font-semibold leading-snug">{stream.title}</h3>
@@ -47,7 +47,7 @@ export function VideoCard({ video }: { video: Video }) {
     <article className="group">
       <Link href={`/videos/${video.id}`} className="arena-video-card block">
         <Thumbnail src={video.thumbnail_url} alt={video.thumbnail_alt || video.title} focusX={video.thumbnail_focus_x} focusY={video.thumbnail_focus_y} sportSlug={video.sport?.slug} className="rounded-2xl border border-line">
-          {video.duration_seconds ? <span className="absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 text-xs font-medium tabular-nums">{formatDuration(video.duration_seconds)}</span> : null}
+          {video.duration_seconds ? <span className="absolute bottom-2 right-2 rounded bg-black/80 text-white px-1.5 py-0.5 text-xs font-medium tabular-nums">{formatDuration(video.duration_seconds)}</span> : null}
           {video.isFixture && <span className="absolute left-2.5 top-2.5"><StatusBadge status="" isFixture /></span>}
         </Thumbnail>
         <div className="arena-video-card-copy mt-3 flex gap-3">

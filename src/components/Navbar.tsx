@@ -2,6 +2,7 @@ import Link from "next/link";
 import { signOutAction } from "@/app/actions/auth";
 import { getCurrentUser, hasRole } from "@/lib/auth";
 import { unreadCount } from "@/lib/data/profiles";
+import { PrimaryNav } from "./PrimaryNav";
 import { Avatar } from "./media";
 import { ThemeToggle } from "./ThemeToggle";
 import { Dropdown, menuItem } from "./Dropdown";
@@ -32,10 +33,8 @@ export async function Navbar() {
   return (
     <header className="arena-site-header sticky top-0 z-[60] pointer-events-auto border-b border-line/80 bg-bg/85 backdrop-blur-xl">
       <div className="container-page arena-navbar-inner flex h-16 items-center gap-3 lg:gap-6">
-        <div className="arena-brand-lockup"><Logo /><span className="arena-brand-caption">THE GAME STARTS HERE</span></div>
-        <nav aria-label="Primary" className="arena-main-nav hidden items-center gap-1 lg:flex">
-          {NAV.map((n) => <Link key={n.href} href={n.href} className="arena-nav-link rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-card hover:text-fg">{n.label}</Link>)}
-        </nav>
+        <Logo />
+        <PrimaryNav items={NAV} />
         <form action="/search" role="search" className="arena-header-search ml-auto hidden max-w-sm flex-1 md:block">
           <label htmlFor="nav-search" className="sr-only">Search</label>
           <div className="relative">

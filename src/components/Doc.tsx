@@ -2,7 +2,7 @@ import { Notice } from "./blocks";
 
 export function Doc({ title, updated, intro, children, draft }: { title: string; updated?: string; intro?: string; children: React.ReactNode; draft?: boolean }) {
   return (
-    <div className="container-page max-w-3xl py-10">
+    <div className="reading-page container-page max-w-3xl py-10">
       <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
       {updated && <p className="mt-1 text-xs text-muted">Last updated {updated}</p>}
       {intro && <p className="mt-4 text-lg text-muted">{intro}</p>}

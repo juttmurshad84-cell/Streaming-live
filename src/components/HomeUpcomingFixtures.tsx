@@ -25,7 +25,7 @@ export async function HomeUpcomingFixtures({hasLocal}:{hasLocal:boolean}) {
   const matches=selectUpcoming(rows,Date.now());
   if(!matches.length) return hasLocal ? null : <p className="text-sm text-muted">Upcoming fixtures are currently unavailable.</p>;
   return <div className="grid gap-3 w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">{matches.map(m=>
-    <Link href={m.href} key={m.href} className="card flex min-h-48 min-w-0 flex-col justify-between p-4 hover:border-accent/50">
+    <Link href={m.href} key={m.href} className="fixture-card card flex min-h-48 min-w-0 flex-col justify-between p-4 hover:border-accent/50">
       <span className="flex justify-between gap-2 text-xs text-muted"><span className="truncate">{m.league}</span><span>UPCOMING</span></span>
       <span className="flex items-center justify-between gap-2 text-sm font-medium">
         <span className="flex min-w-0 items-center gap-1.5">{m.homeLogo && <img alt="" src={m.homeLogo} className="h-6 w-6 shrink-0 object-contain"/>}<span className="truncate">{m.home}</span><TeamCountryFlag teamName={m.home} league={m.league}/></span>

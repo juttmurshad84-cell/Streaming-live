@@ -1,4 +1,31 @@
 import Link from "next/link";
+import { PageHeader } from "@/components/blocks";
 import { LEAGUES, LEAGUE_KEYS } from "@/lib/sports/espn";
-export const metadata={title:"Standings & Leagues | ArenaLive"};
-export default function StandingsIndex(){return <div className="container-page space-y-6 py-8"><div className="card p-6 sm:p-8"><p className="text-xs font-semibold uppercase text-accent">ArenaLive</p><h1 className="mt-2 text-3xl font-bold">Leagues & standings</h1><p className="mt-3 text-sm text-muted">Select a league for source-reported standings, team directory, full roster profiles and fixtures. Some leagues divide standings into groups or conferences. Data coverage varies by provider.</p></div><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{LEAGUE_KEYS.map(k=><Link key={k} href={`/leagues/${k}`} className="card p-5 hover:border-accent/50"><h2 className="text-lg font-bold">{LEAGUES[k].label}</h2><p className="mt-2 text-sm text-muted">Standings · Teams · Players · Matches</p><span className="mt-3 inline-block text-xs font-semibold text-accent">Explore league →</span></Link>)}</div><Link className="btn-primary inline-flex" href="/pubg-mobile">PUBG Mobile PMGC 2026 standings & player rankings</Link></div>}
+
+export const metadata = { title: "Standings & Leagues | ArenaLive" };
+
+const sports = [
+  ["soccer", "Football"], ["basketball", "Basketball"], ["football", "American football"],
+  ["hockey", "Ice hockey"], ["baseball", "Baseball"],
+] as const;
+
+export default function StandingsIndex() {
+  return (
+    <div className="container-page py-8">
+      <PageHeader title="Leagues & standings" description="Choose a league to see standings, teams, player rosters and fixtures. Coverage varies by provider." />
+      <div className="standings-directory">
+        {sports.map(([key, label]) => (
+          <section key={key}>
+            <h2>{label}</h2>
+            <ul>
+              {LEAGUE_KEYS.filter(id => LEAGUES[id].sport === key).map(id => (
+                <li key={id}><Link href={`/leagues/${id}`}>{LEAGUES[id].label}<span aria-hidden>→</span></Link></li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <section><h2>Esports</h2><ul><li><Link href="/pubg-mobile">PUBG Mobile · PMGC 2026<span aria-hidden>→</span></Link></li></ul></section>
+      </div>
+    </div>
+  );
+}

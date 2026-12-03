@@ -7,7 +7,7 @@ export function Section({ title, href, hrefLabel = "View all", children, classNa
   return (
     <section id={id} className={cn("arena-section", className)} aria-labelledby={id ? `${id}-h` : undefined}>
       <div className="arena-section-heading flex items-center justify-between gap-4">
-        <div className="arena-section-identity"><span className="arena-section-marker" aria-hidden="true" /><span className="arena-section-counter" aria-hidden="true">{id === "live-now" ? "01" : id === "browse-sports" ? "02" : id === "upcoming" ? "03" : id === "latest-videos" ? "04" : id === "streamers" ? "05" : "//"}</span><h2 id={id ? `${id}-h` : undefined} className="arena-section-title text-xl font-bold tracking-tight sm:text-2xl">{title}</h2></div>
+        <div className="arena-section-identity"><h2 id={id ? `${id}-h` : undefined} className="arena-section-title text-xl font-bold tracking-tight sm:text-2xl">{title}</h2></div>
         {href && <Link href={href} className="arena-section-link inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">{hrefLabel}<ChevronRight width={16} height={16} /></Link>}
       </div>
       {children}
@@ -30,7 +30,7 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: st
 
 export function EmptyState({ title, description, action, icon }: { title: string; description?: string; action?: React.ReactNode; icon?: React.ReactNode }) {
   return (
-    <div className="card flex flex-col items-center gap-3 px-6 py-12 text-center">
+    <div className="empty-panel card flex flex-col items-center gap-3 px-6 py-12 text-center">
       {icon && <div className="grid h-12 w-12 place-items-center rounded-full bg-surface text-muted">{icon}</div>}
       <h3 className="text-base font-semibold">{title}</h3>
       {description && <p className="max-w-md text-sm text-muted">{description}</p>}

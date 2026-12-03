@@ -11,7 +11,6 @@ const COLS = [
 export function Footer() {
   return (
     <footer className="arena-site-footer mt-16 border-t border-line bg-surface/60 pb-24 lg:pb-0">
-      <div className="container-page"><div className="arena-footer-marquee" aria-hidden="true"><span>MORE THAN A GAME</span><span className="arena-footer-marquee-star">✳</span><span>THIS IS THE ARENA</span></div></div>
       <div className="container-page arena-footer-grid grid gap-10 py-12 md:grid-cols-[1.4fr_repeat(4,1fr)]">
         <div className="space-y-3">
           <Logo />

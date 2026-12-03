@@ -47,7 +47,7 @@ export default async function StreamerPage({ params }: Props) {
         </div>
       </div>
       <div className="container-page relative z-20">
-        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+        <div className="channel-heading grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
           <div className="relative z-30 -mt-12 isolate rounded-full bg-bg p-1 shadow-lg shadow-black/20">
             <Avatar src={profile.avatar_url} name={profile.display_name} size={96} />
           </div>

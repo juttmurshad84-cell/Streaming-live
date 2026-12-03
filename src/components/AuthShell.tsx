@@ -6,7 +6,7 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
   return (
     <div className="container-page grid min-h-[70vh] place-items-center py-10">
       <div className="w-full max-w-md">
-        <div className="card p-6 sm:p-8">
+        <div className="account-panel card p-6 sm:p-8">
           <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
           {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
           {!hasSupabase() && <div className="mt-4"><Notice tone="warn" title="Authentication is not configured">Set <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> to enable accounts. See docs/SETUP.md.</Notice></div>}

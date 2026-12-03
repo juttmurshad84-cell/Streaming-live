@@ -46,7 +46,7 @@ export default async function WatchPage({ params }: Props) {
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0 space-y-4">
           <Player kind="stream" id={stream.id} title={stream.title} poster={stream.thumbnail_url} />
-          <div className="space-y-3">
+          <div className="watch-details space-y-3">
             <div className="flex flex-wrap items-center gap-2"><StatusBadge status={stream.status} isFixture={stream.isFixture} />{stream.visibility !== "public" && <span className="chip capitalize">{stream.visibility}</span>}{stream.sport && <Link href={`/sports/${stream.sport.slug}`} className="chip hover:text-fg">{stream.sport.name}</Link>}{stream.language && <span className="chip">{languageName(stream.language)}</span>}</div>
             <h1 className="text-xl font-bold leading-tight sm:text-2xl">{stream.title}</h1>
             <div className="flex flex-wrap items-center justify-between gap-3">
