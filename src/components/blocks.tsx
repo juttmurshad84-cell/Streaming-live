@@ -3,12 +3,21 @@ import { cn } from "@/lib/cn";
 import { ChevronRight } from "@/components/icons";
 import { fixtureMode } from "@/lib/data/helpers";
 
-export function Section({ title, href, hrefLabel = "View all", children, className, id }: { title: string; href?: string; hrefLabel?: string; children: React.ReactNode; className?: string; id?: string }) {
+export function Section({ title, href, hrefLabel = "View all", children, className, id, live }: { title: string; href?: string; hrefLabel?: string; children: React.ReactNode; className?: string; id?: string; live?: boolean }) {
   return (
     <section id={id} className={cn("py-8", className)} aria-labelledby={id ? `${id}-h` : undefined}>
       <div className="mb-4 flex items-end justify-between gap-4">
-        <h2 id={id ? `${id}-h` : undefined} className="text-xl font-bold tracking-tight sm:text-2xl">{title}</h2>
-        {href && <Link href={href} className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">{hrefLabel}<ChevronRight width={16} height={16} /></Link>}
+        <div className="arena-section-head">
+          <div className="flex items-center gap-1.5">
+            {live && <span className="eye" aria-hidden />}
+            <h2 id={id ? `${id}-h` : undefined} className="arena-display text-xl font-bold tracking-tight sm:text-2xl">{title}</h2>
+          </div>
+          {href && (
+            <Link href={href} className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">
+              {hrefLabel}<ChevronRight width={16} height={16} />
+            </Link>
+          )}
+        </div>
       </div>
       {children}
     </section>

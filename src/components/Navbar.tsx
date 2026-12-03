@@ -19,7 +19,7 @@ export function Logo({ className = "" }: { className?: string }) {
   return (
     <a href="/" className={`inline-flex items-center gap-2 font-bold tracking-tight ${className}`} aria-label="ArenaLive home">
       <img src="/arenalive-mark.svg" alt="" width={32} height={32} className="h-8 w-8 shrink-0" />
-      <span className="text-lg">Arena<span className="text-accent">Live</span></span>
+      <span className="arena-display text-xl font-bold tracking-tight">Arena<span className="text-volt">Live</span></span>
     </a>
   );
 }
@@ -34,7 +34,7 @@ export async function Navbar() {
       <div className="container-page flex h-16 items-center gap-3 lg:gap-6">
         <Logo />
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-          {NAV.map((n) => <a key={n.href} href={n.href} className="rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-card hover:text-fg">{n.label}</a>)}
+          {NAV.map((n) => <a key={n.href} href={n.href} className="rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-wider text-muted transition-colors hover:bg-card hover:text-fg">{n.label}</a>)}
         </nav>
         <form action="/search" role="search" className="ml-auto hidden max-w-sm flex-1 md:block">
           <label htmlFor="nav-search" className="sr-only">Search</label>

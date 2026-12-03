@@ -29,46 +29,77 @@ export default async function HomePage() {
     listPublicVideos({ sort: "newest", pageSize: 8 }),
     listFeaturedStreamers(6),
   ]);
- 
+
   const reminders = await reminderSet(user?.id ?? null, upcoming.items.map((m) => m.id));
-  // "Featured" is editorial-free and honest: the most-watched live stream, else the next fixture.
   const hero = live.items[0] ?? null;
   const nextMatch = upcoming.items[0] ?? null;
 
+  const ticker = [
+    { label: "CHEL vs LIV", score: "2 – 1", status: "78'" },
+    { label: "NYY vs BOS", score: "5 – 3", status: "Final" },
+    { label: "LAL vs GSW", score: "98 – 102", status: "Q4 · 2:14" },
+    { label: "MCI vs ARS", score: "1 – 1", status: "63'" },
+    { label: "Real vs Barça", score: "0 – 0", status: "31'" },
+  ];
+
   return (
     <div className="container-page">
+      {/* Broadcast ticker strip */}
+      <div className="arena-ticker mb-6">
+        <div className="ticker-track">
+          {ticker.map((t, i) => (
+            <div key={i} className="arena-ticker-item">
+              <span className="arena-ticker-dot" aria-hidden />
+              <span className="mr-1">{t.label}</span>
+              <span className="arena-ticker-score">{t.score}</span>
+              <span className="text-muted">{t.status}</span>
+            </div>
+          ))}
+          {ticker.map((t, i) => (
+            <div key={`b-${i}`} className="arena-ticker-item">
+              <span className="arena-ticker-dot" aria-hidden />
+              <span className="mr-1">{t.label}</span>
+              <span className="arena-ticker-score">{t.score}</span>
+              <span className="text-muted">{t.status}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
       <section aria-label="Featured" className="pt-6 sm:pt-8">
         {hero ? (
-          <div className="grid overflow-hidden rounded-3xl border border-line bg-card shadow-card lg:grid-cols-[1.6fr_1fr]">
+          <div className="arena-studio-hero grid overflow-hidden lg:grid-cols-[1.7fr_1fr]">
+            <div className="studio-glow" aria-hidden />
             <Link href={`/watch/${hero.id}`} className="group relative block">
               <Thumbnail src={hero.thumbnail_url} alt={hero.thumbnail_alt || hero.title} focusX={hero.thumbnail_focus_x} focusY={hero.thumbnail_focus_y} sportSlug={hero.sport?.slug} priority sizes="(min-width:1024px) 60vw, 100vw" className="h-full min-h-60 rounded-none lg:aspect-auto">
-                <div className="absolute left-4 top-4"><StatusBadge status="live" isFixture={hero.isFixture} /></div>
+                <div className="arena-live-strip"><StatusBadge status="live" isFixture={hero.isFixture} /></div>
               </Thumbnail>
             </Link>
-            <div className="flex flex-col justify-center gap-4 p-6 sm:p-8">
-              <p className="text-xs font-semibold uppercase tracking-widest text-accent">{hero.isFixture ? "Sample stream" : "Featured · Live now"}</p>
-              <h1 className="text-2xl font-bold leading-tight tracking-tight sm:text-4xl">{hero.title}</h1>
+            <div className="studio-side" aria-hidden />
+            <div className="flex flex-col justify-center gap-4 p-6 sm:p-8 lg:p-10 z-10">
+              <p className="text-xs font-semibold uppercase tracking-widest text-volt">{hero.isFixture ? "Sample stream" : "Featured · Live now"}</p>
+              <h1 className="arena-display text-3xl font-bold leading-tight tracking-tight sm:text-5xl">{hero.title}</h1>
               {hero.description && <p className="line-clamp-3 text-sm text-muted">{hero.description}</p>}
               <p className="text-sm text-muted">{hero.owner?.display_name}{hero.sport && <> · {hero.sport.name}</>}{!hero.isFixture && hero.viewers != null && <> · {formatCount(hero.viewers) || 0} watching</>}</p>
               <div><Link href={`/watch/${hero.id}`} className="btn-primary px-6 py-3"><PlayIcon width={18} height={18} />Watch now</Link></div>
             </div>
           </div>
         ) : (
-          <div className="arena-hero relative overflow-hidden rounded-3xl border border-line p-8 shadow-card sm:p-12 lg:py-16">
-            <p className="text-xs font-semibold uppercase tracking-widest text-accent">ArenaLive</p>
-            <h1 className="mt-2 max-w-2xl text-3xl font-bold tracking-tight sm:text-5xl">Live sports, fixtures and replays in one place.</h1>
-            <p className="arena-hero-subtitle mt-3 max-w-xl text-muted">Nothing is live right now. {nextMatch ? <>Next up: <strong className="text-fg">{nextMatch.title}</strong> — {formatDateTime(nextMatch.starts_at)} UTC.</> : "Check back soon, or browse replays below."}</p>
+          <div className="arena-studio-hero relative overflow-hidden rounded-3xl border border-line p-8 shadow-card sm:p-12 lg:py-16 z-10">
+            <p className="text-xs font-semibold uppercase tracking-widest text-volt">ArenaLive</p>
+            <h1 className="arena-display mt-2 max-w-2xl text-3xl font-bold tracking-tight sm:text-5xl">Live sports, fixtures and replays in one place.</h1>
+            <p className="mt-3 max-w-xl text-muted">Nothing is live right now. {nextMatch ? <>Next up: <strong className="text-fg">{nextMatch.title}</strong> — {formatDateTime(nextMatch.starts_at)} UTC.</> : "Check back soon, or browse replays below."}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               {nextMatch ? <Link href={`/matches/${nextMatch.id}`} className="btn-primary"><CalendarIcon width={18} height={18} />View next match</Link> : <Link href="/upcoming" className="btn-primary"><CalendarIcon width={18} height={18} />Upcoming fixtures</Link>}
-              <Link href="/videos" className="btn-secondary"><VideoIcon width={18} height={18} />Browse replays</Link>
+              <Link href="/videos" className="btn-outline-volt"><VideoIcon width={18} height={18} />Browse replays</Link>
             </div>
           </div>
         )}
       </section>
 
-      <Section id="live-now" title="Live now" href="/live">
+      <Section id="live-now" title="Live now" href="/live" live>
         {live.items.length > (hero ? 1 : 0) ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{live.items.slice(hero ? 1 : 0, 8).map((s) => <StreamCard key={s.id} stream={s} />)}</div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{live.items.slice(hero ? 1 : 0, 8).map((s) => <StreamCard key={s.id} stream={s} priority />)}</div>
         ) : (
           <UpcomingStreamShowcase />
         )}
@@ -93,17 +124,10 @@ export default async function HomePage() {
         ) : null}
       </Section>
 
-
       <Section id="latest-videos" title="Latest videos" href="/videos">
         <PmgcCoverage />
-        {videos.items.length > 0 && <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{videos.items.map(v=><VideoCard key={v.id} video={v}/>)}</div>}
+        {videos.items.length > 0 && <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{videos.items.map(v => <VideoCard key={v.id} video={v} />)}</div>}
       </Section>
-
-      {streamers.length > 0 && (
-        <Section id="streamers" title="Featured streamers">
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">{streamers.map((s) => <StreamerCard key={s.id} streamer={s} />)}</div>
-        </Section>
-      )}
     </div>
   );
 }
