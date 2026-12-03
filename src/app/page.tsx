@@ -38,35 +38,85 @@ export default async function HomePage() {
   const nextMatch = upcoming.items[0] ?? null;
 
   return (
-    <div className="arena-home container-page">
-      <section aria-label="Featured" className="pt-6 sm:pt-8">
-        {hero ? (
-          <div className="grid overflow-hidden rounded-3xl border border-line bg-card shadow-card lg:grid-cols-[1.6fr_1fr]">
-            <Link href={`/watch/${hero.id}`} className="group relative block">
-              <Thumbnail src={hero.thumbnail_url} alt={hero.thumbnail_alt || hero.title} focusX={hero.thumbnail_focus_x} focusY={hero.thumbnail_focus_y} sportSlug={hero.sport?.slug} priority sizes="(min-width:1024px) 60vw, 100vw" className="h-full min-h-60 rounded-none lg:aspect-auto">
-                <div className="absolute left-4 top-4"><StatusBadge status="live" isFixture={hero.isFixture} /></div>
-              </Thumbnail>
-            </Link>
-            <div className="flex flex-col justify-center gap-4 p-6 sm:p-8">
-              <p className="text-xs font-semibold uppercase tracking-widest text-accent">{hero.isFixture ? "Sample stream" : "Featured · Live now"}</p>
-              <h1 className="text-2xl font-bold leading-tight tracking-tight sm:text-4xl">{hero.title}</h1>
-              {hero.description && <p className="line-clamp-3 text-sm text-muted">{hero.description}</p>}
-              <p className="text-sm text-muted">{hero.owner?.display_name}{hero.sport && <> · {hero.sport.name}</>}{!hero.isFixture && hero.viewers != null && <> · {formatCount(hero.viewers) || 0} watching</>}</p>
-              <div><Link href={`/watch/${hero.id}`} className="btn-primary px-6 py-3"><PlayIcon width={18} height={18} />Watch now</Link></div>
-            </div>
+    <div className="container-page">
+      <div className="arena-signal-strip" aria-label="ArenaLive navigation and event status">
+        <span className="arena-signal-identity"><span className="arena-signal-led" /> ARENA / SIGNAL</span>
+        <span className="arena-signal-line" />
+        <span className="arena-signal-copy">{live.items.length > 0 ? `${live.items.length} live broadcasts` : "No verified live broadcasts right now"}</span>
+        <Link href="/scores" className="arena-signal-score">MATCH CENTRE <span aria-hidden>↗</span></Link>
+      </div>
+      <section aria-label="Featured" className="arena-home-hero pt-5 sm:pt-7">
+        <div className="arena-home-topline">
+          <span className="arena-kicker"><span className="arena-kicker-dot" /> THE GLOBAL SPORTS CLUBHOUSE</span>
+          <span className="arena-edition">THE ACTION, ALL IN ONE PLACE</span>
+        </div>
+        <div className="arena-home-hero-grid">
+          <div className="arena-home-feature">
+            {hero ? (
+              <div className="arena-home-feature-media">
+                <Link href={`/watch/${hero.id}`} className="arena-home-feature-image group" aria-label={`Watch ${hero.title}`}>
+                  <Thumbnail src={hero.thumbnail_url} alt={hero.thumbnail_alt || hero.title} focusX={hero.thumbnail_focus_x} focusY={hero.thumbnail_focus_y} sportSlug={hero.sport?.slug} priority sizes="(min-width:1024px) 60vw, 100vw" className="h-full min-h-72 rounded-none lg:aspect-auto">
+                    <div className="absolute left-5 top-5"><StatusBadge status="live" isFixture={hero.isFixture} /></div>
+                  </Thumbnail>
+                </Link>
+                <div className="arena-home-feature-content">
+                  <span className="arena-feature-label">{hero.isFixture ? "SAMPLE COVERAGE" : "ON AIR NOW"}</span>
+                  <h1 className="arena-feature-heading">{hero.title}</h1>
+                  {hero.description && <p className="arena-feature-description line-clamp-2">{hero.description}</p>}
+                  <p className="arena-feature-meta">{hero.owner?.display_name}{hero.sport && <> · {hero.sport.name}</>}{!hero.isFixture && hero.viewers != null && <> · {formatCount(hero.viewers) || 0} watching</>}</p>
+                  <Link href={`/watch/${hero.id}`} className="arena-feature-button"><PlayIcon width={18} height={18} /> Watch stream <span aria-hidden>↗</span></Link>
+                </div>
+              </div>
+            ) : (
+              <div className="arena-home-feature-empty">
+                <div className="arena-feature-graphic" aria-hidden="true"><span>AL<span className="text-accent">.</span></span></div>
+                <div className="arena-feature-empty-inner">
+                  <span className="arena-feature-label">WELCOME TO THE ARENA</span>
+                  <h1 className="arena-feature-heading">Feel every moment.<br /><em>Own the game.</em></h1>
+                  <p className="arena-feature-description">Live sports, fixtures and replays in one place. {nextMatch ? <>Next up: <strong className="text-white">{nextMatch.title}</strong> · {formatDateTime(nextMatch.starts_at)} UTC.</> : "Nothing is broadcasting right now — explore the upcoming action."}</p>
+                  <div className="arena-feature-actions">
+                    {nextMatch ? <Link href={`/matches/${nextMatch.id}`} className="arena-feature-button"><CalendarIcon width={18} height={18} /> Next match <span aria-hidden>↗</span></Link> : <Link href="/upcoming" className="arena-feature-button"><CalendarIcon width={18} height={18} /> Upcoming matches <span aria-hidden>↗</span></Link>}
+                    <Link href="/videos" className="arena-feature-text-link"><VideoIcon width={18} height={18} /> Watch replays</Link>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="arena-hero relative overflow-hidden rounded-3xl border border-line p-8 shadow-card sm:p-12 lg:py-16">
-            <p className="text-xs font-semibold uppercase tracking-widest text-accent">ArenaLive</p>
-            <h1 className="mt-2 max-w-2xl text-3xl font-bold tracking-tight sm:text-5xl">Live sports, fixtures and replays in one place.</h1>
-            <p className="arena-hero-subtitle mt-3 max-w-xl text-muted">Nothing is live right now. {nextMatch ? <>Next up: <strong className="text-fg">{nextMatch.title}</strong> — {formatDateTime(nextMatch.starts_at)} UTC.</> : "Check back soon, or browse replays below."}</p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              {nextMatch ? <Link href={`/matches/${nextMatch.id}`} className="btn-primary"><CalendarIcon width={18} height={18} />View next match</Link> : <Link href="/upcoming" className="btn-primary"><CalendarIcon width={18} height={18} />Upcoming fixtures</Link>}
-              <Link href="/videos" className="btn-secondary"><VideoIcon width={18} height={18} />Browse replays</Link>
+          <aside className="arena-home-sidebar" aria-label="Explore ArenaLive">
+            <div className="arena-home-side-header"><span className="arena-kicker">YOUR FRONT ROW SEAT</span><span aria-hidden>✦</span></div>
+            <h2 className="arena-home-side-title">What's happening <em>next?</em></h2>
+            <p className="arena-home-side-description">Jump into the action — from live broadcasts to the next big fixture.</p>
+            <div className="arena-home-quicklinks">
+              <Link href="/live" className="arena-home-quicklink"><span className="arena-quick-number">01</span><span className="arena-quick-label"><strong>Live streams</strong><small>Watch what's on now</small></span><span className="arena-quick-arrow" aria-hidden>↗</span></Link>
+              <Link href="/upcoming" className="arena-home-quicklink"><span className="arena-quick-number">02</span><span className="arena-quick-label"><strong>Upcoming fixtures</strong><small>Matches & schedules</small></span><span className="arena-quick-arrow" aria-hidden>↗</span></Link>
+              <Link href="/scores" className="arena-home-quicklink"><span className="arena-quick-number">03</span><span className="arena-quick-label"><strong>Match centre</strong><small>Results & standings</small></span><span className="arena-quick-arrow" aria-hidden>↗</span></Link>
+              <Link href="/videos" className="arena-home-quicklink"><span className="arena-quick-number">04</span><span className="arena-quick-label"><strong>Latest videos</strong><small>Replays & highlights</small></span><span className="arena-quick-arrow" aria-hidden>↗</span></Link>
             </div>
-          </div>
-        )}
+            <div className="arena-home-side-foot"><span className="arena-status-pip" /> STAY IN THE GAME <span>ARENA / LIVE</span></div>
+          </aside>
+        </div>
       </section>
+
+      <div className="arena-score-ribbon" aria-label="Quick access to upcoming fixtures">
+        <div className="arena-score-ribbon-label"><span className="arena-ribbon-dot"/> NEXT IN PLAY <small>THE FIXTURE RADAR</small></div>
+        <div className="arena-score-ribbon-items">
+          {upcoming.items.length ? upcoming.items.slice(0,3).map((m) => (
+            <Link href={`/matches/${m.id}`} key={m.id} className="arena-score-ribbon-item">
+              <span className="arena-ribbon-competition">{m.competition?.name ?? m.sport?.name ?? "MATCH"}</span>
+              <strong>{m.home_team?.short_name ?? m.home_team?.name ?? "TBC"} <span>vs</span> {m.away_team?.short_name ?? m.away_team?.name ?? "TBC"}</strong>
+              <time dateTime={m.starts_at}>{formatDateTime(m.starts_at)}</time>
+            </Link>
+          )) : <div className="arena-ribbon-empty">Fixtures will appear here when confirmed. <Link href="/upcoming">See schedule ↗</Link></div>}
+        </div>
+        <Link href="/upcoming" className="arena-score-ribbon-more" aria-label="All upcoming fixtures">↗</Link>
+      </div>
+      <nav aria-label="Explore sports coverage" className="arena-discovery-nav">
+        <span>EXPLORE THE ARENA</span>
+        <Link href="/live">01 / LIVE <span aria-hidden>↗</span></Link>
+        <Link href="/scores">02 / SCORES <span aria-hidden>↗</span></Link>
+        <Link href="/upcoming">03 / FIXTURES <span aria-hidden>↗</span></Link>
+        <Link href="/videos">04 / REPLAYS <span aria-hidden>↗</span></Link>
+      </nav>
 
       <Section id="live-now" title="Live now" href="/live">
         {live.items.length > (hero ? 1 : 0) ? (
@@ -76,7 +126,18 @@ export default async function HomePage() {
         )}
       </Section>
 
+      <div className="arena-section-banner"><div><span className="arena-panel-eyebrow">THE BIGGER PICTURE</span><h2>Every score.<br /><em>Every story.</em></h2></div><p>From the opening whistle to the final buzzer—follow the games that matter to you.</p><Link href="/scores">OPEN MATCH CENTRE <span aria-hidden>↗</span></Link></div>
       <LiveSportsHome />
+
+      <Section id="browse-sports" title="Browse sports" href="/sports">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">{sports.map((s) => <SportCard key={s.id} sport={s} />)}</div>
+      </Section>
+
+      {trending.length > 0 && (
+        <Section id="trending" title="Trending" href="/live?sort=viewers">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{trending.map((s) => <StreamCard key={s.id} stream={s} />)}</div>
+        </Section>
+      )}
 
       <Section id="upcoming" title="Upcoming matches" href="/upcoming">
         <HomeUpcomingFixtures hasLocal={upcoming.items.length > 0} />
@@ -90,16 +151,6 @@ export default async function HomePage() {
         <OfficialVideoHighlights />
         <PmgcCoverage />
         {videos.items.length > 0 && <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{videos.items.map(v=><VideoCard key={v.id} video={v}/>)}</div>}
-      </Section>
-
-      {trending.length > 0 && (
-        <Section id="trending" title="Trending" href="/live?sort=viewers">
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{trending.map((s) => <StreamCard key={s.id} stream={s} />)}</div>
-        </Section>
-      )}
-
-      <Section id="browse-sports" title="Browse sports" href="/sports">
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">{sports.map((s) => <SportCard key={s.id} sport={s} />)}</div>
       </Section>
 
       {streamers.length > 0 && (

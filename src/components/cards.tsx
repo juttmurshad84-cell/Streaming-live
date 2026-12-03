@@ -14,7 +14,7 @@ export function StreamCard({ stream, priority }: { stream: Stream; priority?: bo
   const m = stream.match;
   return (
     <article className="group">
-      <Link href={`/watch/${stream.id}`} className="block overflow-hidden rounded-2xl border border-line bg-card shadow-card transition hover:border-accent/50 hover:bg-card-hover">
+      <Link href={`/watch/${stream.id}`} className="arena-stream-card block overflow-hidden rounded-2xl border border-line bg-card shadow-card transition hover:border-accent/50 hover:bg-card-hover">
         <Thumbnail src={stream.thumbnail_url} alt={stream.thumbnail_alt || stream.title} focusX={stream.thumbnail_focus_x} focusY={stream.thumbnail_focus_y} sportSlug={stream.sport?.slug} priority={priority}>
           <div className="absolute left-2.5 top-2.5 flex items-center gap-1.5"><StatusBadge status={stream.status} isFixture={stream.isFixture} /></div>
           <div className="absolute right-2.5 top-2.5 grid h-7 w-7 place-items-center rounded-full bg-black/60 text-sm backdrop-blur"><SportEmoji slug={stream.sport?.slug} /></div>
@@ -23,7 +23,7 @@ export function StreamCard({ stream, priority }: { stream: Stream; priority?: bo
           )}
           {stream.status === "live" && stream.started_at && <span className="absolute bottom-2.5 right-2.5 rounded-md bg-black/70 px-2 py-0.5 text-xs font-medium tabular-nums backdrop-blur" suppressHydrationWarning>{liveDuration(stream.started_at)}</span>}
         </Thumbnail>
-        <div className="space-y-2 p-3.5">
+        <div className="arena-stream-card-copy space-y-2 p-3.5">
           <h3 className="line-clamp-2 text-sm font-semibold leading-snug">{stream.title}</h3>
           {m && (
             <div className="flex items-center gap-2 text-xs text-muted">
@@ -45,12 +45,12 @@ export function StreamCard({ stream, priority }: { stream: Stream; priority?: bo
 export function VideoCard({ video }: { video: Video }) {
   return (
     <article className="group">
-      <Link href={`/videos/${video.id}`} className="block">
+      <Link href={`/videos/${video.id}`} className="arena-video-card block">
         <Thumbnail src={video.thumbnail_url} alt={video.thumbnail_alt || video.title} focusX={video.thumbnail_focus_x} focusY={video.thumbnail_focus_y} sportSlug={video.sport?.slug} className="rounded-2xl border border-line">
           {video.duration_seconds ? <span className="absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 text-xs font-medium tabular-nums">{formatDuration(video.duration_seconds)}</span> : null}
           {video.isFixture && <span className="absolute left-2.5 top-2.5"><StatusBadge status="" isFixture /></span>}
         </Thumbnail>
-        <div className="mt-3 flex gap-3">
+        <div className="arena-video-card-copy mt-3 flex gap-3">
           {video.owner && <Avatar src={video.owner.avatar_url} name={video.owner.display_name} size={36} />}
           <div className="min-w-0">
             <h3 className="line-clamp-2 text-sm font-semibold leading-snug group-hover:text-accent">{video.title}</h3>
@@ -68,7 +68,7 @@ export function VideoCard({ video }: { video: Video }) {
 export function MatchCard({ match, reminder }: { match: Match; reminder?: { enabled: boolean; set: boolean } }) {
   const showScore = match.home_score != null && match.away_score != null && match.status !== "scheduled";
   return (
-    <article className="card flex flex-col gap-3 p-4 transition hover:border-accent/50">
+    <article className="arena-match-card card flex flex-col gap-3 p-4 transition hover:border-accent/50">
       <div className="flex items-center justify-between gap-2 text-xs text-muted">
         <span className="flex min-w-0 items-center gap-1.5"><SportEmoji slug={match.sport?.slug} /><span className="truncate">{match.competition?.name ?? match.sport?.name}</span></span>
         <StatusBadge status={match.status} isFixture={match.isFixture} />
@@ -101,7 +101,7 @@ export function SportCard({ sport }: { sport: SportWithCounts }) {
     ? meta.image
     : sport.image_url;
   return (
-    <Link href={`/sports/${sport.slug}`} className="group relative block overflow-hidden rounded-2xl border border-line" aria-label={`Explore ${sport.name}`}>
+    <Link href={`/sports/${sport.slug}`} className="arena-sport-card group relative block overflow-hidden rounded-2xl border border-line" aria-label={`Explore ${sport.name}`}>
       <div className="relative aspect-[4/3] w-full" style={{ background: `linear-gradient(135deg, ${meta.from}, ${meta.to})` }}>
         {artwork && <img src={artwork} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06]" />}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-black/5" />
