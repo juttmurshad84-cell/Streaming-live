@@ -1,10 +1,5 @@
-const rounds = [
-  { name: "The Gauntlet", date: "26–27 Nov 2026" },
-  { name: "Group Stage", date: "29–30 Nov & 2–3 Dec 2026" },
-  { name: "Last Chance", date: "5–6 Dec 2026" },
-  { name: "Grand Finals", date: "11–13 Dec 2026" },
-];
-
+import {PmgcChannel} from "./PmgcChannel";
+import {PmgcDays} from "./PmgcDays";
 const qualifiedAsOfDec2 = [
   { stage: "Gauntlet", teams: "AK Gold Esports · All Gamers · 4Thrives Esports · S2G Esports · Sharper Esports · Team SouL" },
   { stage: "Group Green", teams: "Team Flash · Old Not · eArena" },
@@ -22,12 +17,7 @@ export function Pmgc2026() {
         </div>
         <a href="https://esports.pubgmobile.com/" target="_blank" rel="noopener noreferrer" className="btn-secondary text-center">Official PUBG Mobile Esports ↗</a>
       </div>
-      <div className="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-4">
-        {rounds.map((round) => <div key={round.name} className="bg-card px-5 py-4">
-          <p className="text-sm font-semibold">{round.name}</p>
-          <p className="mt-1 text-xs text-muted">{round.date}</p>
-        </div>)}
-      </div>
+      <div className="space-y-6 px-5 pb-6"><PmgcChannel/><PmgcDays/></div>
       <div className="border-t border-line p-5">
         <h3 className="font-semibold">Grand Finals qualification · verified snapshot</h3>
         <p className="mt-1 text-xs text-muted">Confirmed as reported 2 December 2026 — NOT a live-updating table. Qualification changes as remaining stages finish.</p>
