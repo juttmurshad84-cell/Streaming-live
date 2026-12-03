@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { EspnMatch } from "@/lib/sports/espn";
+import { teamCountryCode } from "@/lib/country-flags";
 import { TeamCountryFlag } from "@/components/TeamCountryFlag";
 import { LiveMatchClock } from "@/components/LiveMatchClock";
 
@@ -10,7 +11,7 @@ import type { FeedMatch } from "@/lib/sports/public-feed";
 import { mixSports, resultLine } from "@/lib/sports/match-order";
 
 
-type Side = {name:string; logo?:string|null; country?:string|null};
+type Side = {name:string; short?:string; externalId?:string; logo?:string|null; country?:string|null};
 type Card = {
   key:string; sport:string; league:string; label:string; status:string;
   home:Side; away:Side; score:string; detail:string; details:string;
@@ -19,11 +20,27 @@ type Card = {
 
 const score = (h:unknown,a:unknown) => h == null || a == null ? "vs" : h+" : "+a;
 
+function ScoreFlag({team,league}:{team:Side;league:string}) {
+  const id=team.externalId;
+  const [found,setFound]=useState<{id:string;country:string}|null>(null);
+  const known=teamCountryCode({country:team.country,teamName:team.name,league});
+  useEffect(()=>{
+    if(known || !id) return;
+    const controller=new AbortController();
+    fetch("/api/sports/team-country?id="+encodeURIComponent(id),{signal:controller.signal})
+      .then(r=>r.ok?r.json():null)
+      .then(data=>{if(typeof data?.country==="string" && !controller.signal.aborted) setFound({id,country:data.country});})
+      .catch(()=>{});
+    return ()=>controller.abort();
+  },[known,id]);
+  return <TeamCountryFlag country={team.country || (found && found.id===id ? found.country : null)} teamName={team.name} league={league}/>;
+}
+
 function MiniCard({m}:{m:Card}) {
   const side = (team:Side, right:boolean) => <span className={`flex min-w-0 items-center gap-1.5 truncate font-medium ${right ? "flex-row-reverse text-right" : ""}`}>
     {team.logo && <img src={team.logo} alt="" loading="lazy" className="h-6 w-6 shrink-0 object-contain" />}
-    <span className="truncate" title={team.name}>{team.name}</span>
-    <TeamCountryFlag country={team.country} teamName={team.name} league={m.league} />
+    <span className="truncate" title={team.name}>{team.short || team.name}</span>
+    <ScoreFlag team={team} league={m.league} />
   </span>;
   return <article className="card flex h-32 min-w-0 flex-col justify-between p-4">
     <div className="flex items-center justify-between gap-2 text-xs"><span className="truncate text-muted">{m.label}</span><span className={m.status==="LIVE" ? "shrink-0 font-bold text-red-300" : "shrink-0 text-muted"}>{m.status==="LIVE" ? "● LIVE" : m.status}</span></div>
@@ -76,7 +93,7 @@ export function LiveSportsHomeClient({ initial, initialFeed }: { initial: EspnMa
   const covered = new Set(espn.map(m=>signature(m.sport || "other",m.date,m.home.name,m.away.name)));
   const cards: Card[] = espn.map(m => ({
     key:m.league+m.id, sport:m.sport || "other", league:m.league,label:m.leagueName,
-    status:m.state==="live" ? "LIVE" : "FINAL", home:{...m.home,name:m.home.short},away:{...m.away,name:m.away.short},
+    status:m.state==="live" ? "LIVE" : "FINAL", home:m.home,away:m.away,
     score:score(m.homeScore,m.awayScore), detail:m.result || "", clock:m.state==="live" ? m : undefined,
     details:`/scores/espn/${m.league}/${m.id}`, watch:`/watch-match/${m.league}/${m.id}`,
   }));
