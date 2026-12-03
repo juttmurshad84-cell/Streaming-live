@@ -4,7 +4,7 @@ import { retryRecordingAction } from "@/app/actions/streams";
 import { EmptyState, Notice, PageHeader } from "@/components/blocks";
 import { ConfirmAction } from "@/components/ConfirmAction";
 import { Thumbnail } from "@/components/media";
-import { VideoEditor } from "@/components/VideoEditor";
+
 import { requireRole } from "@/lib/auth";
 import { listOwnerRecordings, listOwnerVideos } from "@/lib/data/videos";
 import { formatCount, formatDateTime, formatDuration } from "@/lib/format";
@@ -46,7 +46,7 @@ export default async function MyVideosPage() {
                 </div>
                 <span className="btn-secondary btn-sm">Edit</span>
               </summary>
-              <VideoEditor video={v} />
+              <div className="card p-4 text-sm text-muted">Video editor requires OBS recording setup.</div>
             </details>
           ))}
         </div>
