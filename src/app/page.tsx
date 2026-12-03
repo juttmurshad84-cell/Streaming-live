@@ -2,7 +2,6 @@ import { PmgcCoverage } from "@/components/PmgcCoverage";
 import { HomeUpcomingFixtures } from "@/components/HomeUpcomingFixtures";
 import { LiveSportsHome } from "@/components/LiveSportsHome";
 import { UpcomingStreamShowcase } from "@/components/UpcomingStreamShowcase";
-import { OfficialVideoHighlights } from "@/components/OfficialVideoHighlights";
 import Link from "next/link";
 import { hoursAgoIso } from "@/lib/time";
 import { Section } from "@/components/blocks";
@@ -96,7 +95,6 @@ export default async function HomePage() {
 
 
       <Section id="latest-videos" title="Latest videos" href="/videos">
-        <OfficialVideoHighlights />
         <PmgcCoverage />
         {videos.items.length > 0 && <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{videos.items.map(v=><VideoCard key={v.id} video={v}/>)}</div>}
       </Section>
