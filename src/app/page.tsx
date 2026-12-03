@@ -38,7 +38,7 @@ export default async function HomePage() {
   const nextMatch = upcoming.items[0] ?? null;
 
   return (
-    <div className="container-page">
+    <div className="arena-home container-page">
       <section aria-label="Featured" className="pt-6 sm:pt-8">
         {hero ? (
           <div className="grid overflow-hidden rounded-3xl border border-line bg-card shadow-card lg:grid-cols-[1.6fr_1fr]">
@@ -78,16 +78,6 @@ export default async function HomePage() {
 
       <LiveSportsHome />
 
-      <Section id="browse-sports" title="Browse sports" href="/sports">
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">{sports.map((s) => <SportCard key={s.id} sport={s} />)}</div>
-      </Section>
-
-      {trending.length > 0 && (
-        <Section id="trending" title="Trending" href="/live?sort=viewers">
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{trending.map((s) => <StreamCard key={s.id} stream={s} />)}</div>
-        </Section>
-      )}
-
       <Section id="upcoming" title="Upcoming matches" href="/upcoming">
         <HomeUpcomingFixtures hasLocal={upcoming.items.length > 0} />
         {upcoming.items.length ? (
@@ -100,6 +90,16 @@ export default async function HomePage() {
         <OfficialVideoHighlights />
         <PmgcCoverage />
         {videos.items.length > 0 && <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{videos.items.map(v=><VideoCard key={v.id} video={v}/>)}</div>}
+      </Section>
+
+      {trending.length > 0 && (
+        <Section id="trending" title="Trending" href="/live?sort=viewers">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{trending.map((s) => <StreamCard key={s.id} stream={s} />)}</div>
+        </Section>
+      )}
+
+      <Section id="browse-sports" title="Browse sports" href="/sports">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">{sports.map((s) => <SportCard key={s.id} sport={s} />)}</div>
       </Section>
 
       {streamers.length > 0 && (
