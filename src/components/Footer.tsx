@@ -10,8 +10,8 @@ const COLS = [
 
 export function Footer() {
   return (
-    <footer className="arena-site-footer mt-16 border-t border-line bg-surface/60 pb-24 lg:pb-0">
-      <div className="container-page arena-footer-grid grid gap-10 py-12 md:grid-cols-[1.4fr_repeat(4,1fr)]">
+    <footer className="mt-16 border-t border-line bg-surface/60 pb-24 lg:pb-0">
+      <div className="container-page grid gap-10 py-12 md:grid-cols-[1.4fr_repeat(4,1fr)]">
         <div className="space-y-3">
           <Logo />
           <p className="max-w-xs text-sm text-muted">Live sports streams and replays from creators and rights-holders. ArenaLive is a temporary working name.</p>
@@ -20,7 +20,7 @@ export function Footer() {
         {COLS.map((c) => (
           <nav key={c.title} aria-label={c.title}>
             <h2 className="mb-3 text-xs font-semibold uppercase tracking-widest text-fg/80">{c.title}</h2>
-            <ul className="arena-footer-links space-y-2">{c.links.map(([l, h]) => <li key={h}><Link href={h} className="text-sm text-muted hover:text-fg">{l}</Link></li>)}</ul>
+            <ul className="space-y-2">{c.links.map(([l, h]) => <li key={h}><Link href={h} className="text-sm text-muted hover:text-fg">{l}</Link></li>)}</ul>
           </nav>
         ))}
       </div>

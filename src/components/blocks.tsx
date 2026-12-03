@@ -5,10 +5,10 @@ import { fixtureMode } from "@/lib/data/helpers";
 
 export function Section({ title, href, hrefLabel = "View all", children, className, id }: { title: string; href?: string; hrefLabel?: string; children: React.ReactNode; className?: string; id?: string }) {
   return (
-    <section id={id} className={cn("arena-section", className)} aria-labelledby={id ? `${id}-h` : undefined}>
-      <div className="arena-section-heading flex items-center justify-between gap-4">
-        <div className="arena-section-identity"><h2 id={id ? `${id}-h` : undefined} className="arena-section-title text-xl font-bold tracking-tight sm:text-2xl">{title}</h2></div>
-        {href && <Link href={href} className="arena-section-link inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">{hrefLabel}<ChevronRight width={16} height={16} /></Link>}
+    <section id={id} className={cn("py-8", className)} aria-labelledby={id ? `${id}-h` : undefined}>
+      <div className="mb-4 flex items-end justify-between gap-4">
+        <h2 id={id ? `${id}-h` : undefined} className="text-xl font-bold tracking-tight sm:text-2xl">{title}</h2>
+        {href && <Link href={href} className="inline-flex items-center gap-1 text-sm font-medium text-accent hover:underline">{hrefLabel}<ChevronRight width={16} height={16} /></Link>}
       </div>
       {children}
     </section>
@@ -17,11 +17,11 @@ export function Section({ title, href, hrefLabel = "View all", children, classNa
 
 export function PageHeader({ title, description, actions, eyebrow }: { title: string; description?: string; actions?: React.ReactNode; eyebrow?: string }) {
   return (
-    <div className="arena-page-heading mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
         {eyebrow && <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-accent">{eyebrow}</p>}
-        <h1 className="arena-page-title text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
-        {description && <p className="arena-page-description mt-1 max-w-2xl text-sm text-muted">{description}</p>}
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{title}</h1>
+        {description && <p className="mt-1 max-w-2xl text-sm text-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -30,7 +30,7 @@ export function PageHeader({ title, description, actions, eyebrow }: { title: st
 
 export function EmptyState({ title, description, action, icon }: { title: string; description?: string; action?: React.ReactNode; icon?: React.ReactNode }) {
   return (
-    <div className="empty-panel card flex flex-col items-center gap-3 px-6 py-12 text-center">
+    <div className="card flex flex-col items-center gap-3 px-6 py-12 text-center">
       {icon && <div className="grid h-12 w-12 place-items-center rounded-full bg-surface text-muted">{icon}</div>}
       <h3 className="text-base font-semibold">{title}</h3>
       {description && <p className="max-w-md text-sm text-muted">{description}</p>}
