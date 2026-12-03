@@ -45,42 +45,46 @@ export default async function WatchPage({ params }: Props) {
   return (
     <div className="container-page py-4 sm:py-6">
       {/* Broadcast player header */}
-      <div className="arena-watch-header arena-fade-in">
+      <div className="watch-player-frame arena-fade-in">
         <Player kind="stream" id={stream.id} title={stream.title} poster={stream.thumbnail_url} />
-        <div className="mt-4">
-          <div className="flex flex-wrap items-center gap-2"><StatusBadge status={stream.status} isFixture={stream.isFixture} />{stream.visibility !== "public" && <span className="chip capitalize">{stream.visibility}</span>}{stream.sport && <Link href={`/sports/${stream.sport.slug}`} className="chip hover:text-fg">{stream.sport.name}</Link>}{stream.language && <span className="chip">{languageName(stream.language)}</span>}</div>
-          <h1 className="arena-display mt-2 text-2xl font-bold leading-tight sm:text-3xl">{stream.title}</h1>
-        </div>
       </div>
+
+      <div className="mt-4">
+        <div className="flex flex-wrap items-center gap-2"><StatusBadge status={stream.status} isFixture={stream.isFixture} />{stream.visibility !== "public" && <span className="chip capitalize">{stream.visibility}</span>}{stream.sport && <Link href={`/sports/${stream.sport.slug}`} className="chip hover:text-fg">{stream.sport.name}</Link>}{stream.language && <span className="chip">{languageName(stream.language)}</span>}</div>
+        <h1 className="arena-display mt-2 text-2xl font-bold leading-tight sm:text-3xl">{stream.title}</h1>
+      </div>
+
+      {/* Match highlight - clean broadcast scoreboard */}
+      {m && (
+        <div className="mt-6 match-highlight arena-fade-in">
+          <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-line">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted">{m.competition?.name ?? stream.sport?.name}</span>
+            <span className="inline-flex items-center gap-1 rounded-md bg-live/20 text-live border border-live/40 px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase">
+              <span className="live-dot" aria-hidden />
+              {m.status === "live" ? "LIVE" : m.status === "scheduled" ? "UPCOMING" : "FINISHED"}
+            </span>
+          </div>
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 py-4">
+            <div className="flex min-w-0 flex-col items-center gap-1 text-center"><TeamLogo team={m.home_team} size={32} /><span className="line-clamp-1 text-sm font-medium">{m.home_team?.name ?? "TBC"}</span></div>
+            <div className="text-center">
+              {m.home_score != null && m.away_score != null && m.status !== "scheduled" ? (
+                <span className="text-2xl font-bold tabular-nums">{m.home_score}<span className="mx-1 text-muted">–</span>{m.away_score}</span>
+              ) : (
+                <span className="text-sm font-semibold text-muted">vs</span>
+              )}
+              {m.status === "live" && (m as { period?: string | null }).period && <p className="mt-0.5 text-[10px] font-bold uppercase text-live">{ (m as { period?: string | null }).period }</p>}
+            </div>
+            <div className="flex min-w-0 flex-col items-center gap-1 text-center"><TeamLogo team={m.away_team} size={32} /><span className="line-clamp-1 text-sm font-medium">{m.away_team?.name ?? "TBC"}</span></div>
+          </div>
+          <div className="px-4 pb-3 flex items-center justify-between text-xs text-muted">
+            <time dateTime={(m as { starts_at?: string }).starts_at} suppressHydrationWarning>{(m as { starts_at?: string }).starts_at && formatDateTime((m as { starts_at?: string }).starts_at)} UTC</time>
+            <Link href={`/matches/${m.id}`} className="rounded-lg border border-line px-2.5 py-1 text-[11px] font-semibold text-accent hover:border-accent">Match details</Link>
+          </div>
+        </div>
+      )}
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0 space-y-4">
-          {/* Match highlight - clean broadcast scoreboard */}
-          {m && (
-            <div className="arena-match-highlight arena-fade-in">
-              <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-line">
-                <span className="text-xs font-bold uppercase tracking-wider text-muted">{m.competition?.name ?? stream.sport?.name}</span>
-                <span className="arena-match-status-text">{m.status === "live" ? "LIVE" : m.status === "scheduled" ? "UPCOMING" : "FINISHED"}</span>
-              </div>
-              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-4">
-                <div className="flex min-w-0 flex-col items-center gap-1.5 text-center"><TeamLogo team={m.home_team} size={32} /><span className="line-clamp-1 text-sm font-medium">{m.home_team?.name ?? "TBC"}</span></div>
-                <div className="text-center">
-                  {m.home_score != null && m.away_score != null && m.status !== "scheduled" ? (
-                    <span className="arena-score-value">{m.home_score}<span className="mx-1 text-muted">–</span>{m.away_score}</span>
-                  ) : (
-                    <span className="arena-score-status text-muted">vs</span>
-                  )}
-                  {m.status === "live" && (m as { period?: string | null }).period && <p className="mt-0.5 text-[11px] font-medium text-live">{ (m as { period?: string | null }).period }</p>}
-                </div>
-                <div className="flex min-w-0 flex-col items-center gap-1.5 text-center"><TeamLogo team={m.away_team} size={32} /><span className="line-clamp-1 text-sm font-medium">{m.away_team?.name ?? "TBC"}</span></div>
-              </div>
-              <div className="px-4 pb-3 flex items-center justify-between text-xs text-muted">
-                <time dateTime={(m as { starts_at?: string }).starts_at} suppressHydrationWarning>{(m as { starts_at?: string }).starts_at && formatDateTime((m as { starts_at?: string }).starts_at)} UTC</time>
-                <Link href={`/matches/${m.id}`} className="rounded-lg border border-line px-2.5 py-1 text-[11px] font-semibold text-accent hover:border-accent">Match details</Link>
-              </div>
-            </div>
-          )}
-
           <div className="watch-details space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               {stream.owner && (
@@ -116,7 +120,7 @@ export default async function WatchPage({ params }: Props) {
         </aside>
       </div>
 
-      {related.items.length > 0 && <Section title={`More live${stream.sport ? ` in ${stream.sport.name}` : ""}`} href="/live" className="arena-section-premium arena-fade-in"><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{related.items.map((s) => <StreamCard key={s.id} stream={s} />)}</div></Section>}
+      {related.items.length > 0 && <Section title={`More live${stream.sport ? ` in ${stream.sport.name}` : ""}`} href="/live" className="mt-8"><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{related.items.map((s) => <StreamCard key={s.id} stream={s} />)}</div></Section>}
     </div>
   );
 }
