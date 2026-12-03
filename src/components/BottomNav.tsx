@@ -19,7 +19,7 @@ export function BottomNav() {
           const active = href === "/" ? path === "/" : path.startsWith(href);
           return (
             <li key={href}>
-              <a href={href} aria-current={active ? "page" : undefined} className={cn("flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium", active ? "text-accent" : "text-muted")}>
+              <a href={href} aria-current={active ? "page" : undefined} className={cn("flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium", active ? "text-volt" : "text-muted")}>
                 <Icon width={20} height={20} />{label}
               </a>
             </li>

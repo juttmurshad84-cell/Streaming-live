@@ -12,9 +12,10 @@ import { EyeIcon } from "./icons";
 
 export function StreamCard({ stream, priority }: { stream: Stream; priority?: boolean }) {
   const m = stream.match;
+  const isLive = stream.status === "live" && !stream.isFixture;
   return (
     <article className="group">
-      <Link href={`/watch/${stream.id}`} className="block overflow-hidden rounded-2xl border border-line bg-card shadow-card transition hover:border-accent/50 hover:bg-card-hover">
+      <Link href={`/watch/${stream.id}`} className={cn("block overflow-hidden rounded-2xl border border-line bg-card shadow-card transition duration-200 hover:bg-card-hover", isLive ? "border-live/60 hover:border-live arena-card-live" : "hover:border-accent/50")}>
         <Thumbnail src={stream.thumbnail_url} alt={stream.thumbnail_alt || stream.title} focusX={stream.thumbnail_focus_x} focusY={stream.thumbnail_focus_y} sportSlug={stream.sport?.slug} priority={priority}>
           <div className="absolute left-2.5 top-2.5 flex items-center gap-1.5"><StatusBadge status={stream.status} isFixture={stream.isFixture} /></div>
           <div className="absolute right-2.5 top-2.5 grid h-7 w-7 place-items-center rounded-full bg-black/60 text-sm backdrop-blur"><SportEmoji slug={stream.sport?.slug} /></div>
@@ -68,16 +69,22 @@ export function VideoCard({ video }: { video: Video }) {
 export function MatchCard({ match, reminder }: { match: Match; reminder?: { enabled: boolean; set: boolean } }) {
   const showScore = match.home_score != null && match.away_score != null && match.status !== "scheduled";
   return (
-    <article className="card flex flex-col gap-3 p-4 transition hover:border-accent/50">
+    <article className="arena-card flex flex-col gap-3 p-4 transition hover:border-accent/50">
       <div className="flex items-center justify-between gap-2 text-xs text-muted">
         <span className="flex min-w-0 items-center gap-1.5"><SportEmoji slug={match.sport?.slug} /><span className="truncate">{match.competition?.name ?? match.sport?.name}</span></span>
         <StatusBadge status={match.status} isFixture={match.isFixture} />
       </div>
       <Link href={`/matches/${match.id}`} className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-xl py-1 hover:bg-card-hover">
         <div className="flex min-w-0 flex-col items-center gap-1.5 text-center"><TeamLogo team={match.home_team} size={44} /><span className="line-clamp-2 text-sm font-medium"><span className="inline-flex items-center justify-center gap-1.5"><TeamCountryFlag country={match.home_team?.country} teamName={match.home_team?.name}/><span>{match.home_team?.name ?? "TBC"}</span></span></span></div>
-        <div className="text-center">
-          {showScore ? <span className="text-2xl font-bold tabular-nums">{match.home_score}<span className="mx-1 text-muted">–</span>{match.away_score}</span> : <span className="text-sm font-semibold text-muted">vs</span>}
-          {match.status === "live" && match.period && <p className="mt-0.5 text-[11px] font-medium text-live">{match.period}</p>}
+        <div className="arena-score-cell text-center">
+          {showScore ? (
+            <>
+              <span className="arena-score-value">{match.home_score}<span className="mx-1 text-muted">–</span>{match.away_score}</span>
+              {match.status === "live" && match.period && <span className="arena-score-status text-live">{match.period}</span>}
+            </>
+          ) : (
+            <span className="arena-score-status text-muted">vs</span>
+          )}
         </div>
         <div className="flex min-w-0 flex-col items-center gap-1.5 text-center"><TeamLogo team={match.away_team} size={44} /><span className="line-clamp-2 text-sm font-medium"><span className="inline-flex items-center justify-center gap-1.5"><TeamCountryFlag country={match.away_team?.country} teamName={match.away_team?.name}/><span>{match.away_team?.name ?? "TBC"}</span></span></span></div>
       </Link>
