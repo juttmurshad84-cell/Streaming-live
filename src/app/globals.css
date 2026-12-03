@@ -608,3 +608,111 @@ html[data-theme="light"] .arena-feature-button { background:#c8ff4f;color:#10170
   .arena-event-card,.arena-stream-card,.arena-match-card,.arena-sport-card,.arena-feature-button { transition:none; }
   .arena-event-card:hover,.arena-stream-card:hover,.arena-match-card:hover,.arena-sport-card:hover,.arena-feature-button:hover { transform:none; }
 }
+
+
+/* ArenaLive — full-bleed broadcast stage & refined ocean palette
+   Scope: homepage only for layout; shared brand palette uses existing theme tokens.
+   No content, route or data-source changes. */
+html:not([data-theme="light"]) {
+  --color-bg: #070e19;
+  --color-surface: #0d1929;
+  --color-card: #122236;
+  --color-card-hover: #192c43;
+  --color-line: #294057;
+  --color-primary: #386de9;
+  --color-primary-hover: #5186fb;
+  --color-accent: #70e5dd;
+  --color-muted: #a8bdcf;
+  --arena-lime: #70e5dd;
+  --arena-azure: #75aaff;
+  --arena-hairline: rgba(160,205,237,.18);
+}
+html:not([data-theme="light"]) body::before {
+  background: radial-gradient(850px 480px at 80% 3%,rgba(36,105,169,.15),transparent 72%),radial-gradient(650px 370px at 0% 20%,rgba(39,167,157,.075),transparent 70%) !important;
+}
+.arena-home-page { width:100%; min-width:0; overflow:clip; }
+.arena-home-page > .arena-signal-strip { padding-top:12px; padding-bottom:12px; min-height:53px; }
+/* Full viewport width is intentional. The stage's contents remain accessible and centred. */
+.arena-home-page .arena-hero-fullbleed {
+  position:relative; isolation:isolate; width:100%; margin:0; padding:0;
+  border-block:1px solid rgba(150,197,234,.19);
+  background:#081a2b;
+}
+.arena-home-page .arena-hero-fullbleed::before {
+  content:""; z-index:-2; position:absolute; inset:0;
+  background: linear-gradient(90deg,rgba(5,15,29,.94) 0%,rgba(7,22,39,.78) 41%,rgba(8,25,47,.64) 100%),url('/banners/arena-hero.webp') center 43% / cover no-repeat;
+}
+.arena-home-page .arena-hero-fullbleed::after {
+  content:""; z-index:-1; position:absolute; inset:0; pointer-events:none;
+  background: radial-gradient(ellipse at 82% 38%,rgba(67,152,219,.17),transparent 50%),linear-gradient(0deg,rgba(5,15,29,.46),transparent 35%);
+}
+.arena-home-page .arena-hero-stage-inner {
+  width:100%; max-width:1680px; margin-inline:auto;
+  padding: clamp(22px,3.1vw,52px) clamp(20px,4.2vw,72px) clamp(30px,4vw,68px);
+}
+.arena-home-page .arena-home-topline { margin-bottom:clamp(15px,2vw,28px); }
+.arena-home-page .arena-home-hero-grid {
+  display:grid; grid-template-columns:minmax(0,1.75fr) minmax(295px,.73fr);
+  gap:clamp(14px,1.6vw,28px); align-items:stretch;
+}
+.arena-home-page .arena-home-feature,
+.arena-home-page .arena-home-sidebar { border:1px solid rgba(191,226,249,.20); border-radius:22px; }
+.arena-home-page .arena-home-feature { background:rgba(4,15,28,.34); backdrop-filter:blur(5px); box-shadow:0 25px 75px rgba(1,8,19,.24); }
+.arena-home-page .arena-home-feature-empty {
+  min-height:clamp(490px,40vw,655px); padding:clamp(32px,5.3vw,90px);
+  background:linear-gradient(95deg,rgba(3,13,26,.30),rgba(3,13,26,.04));
+}
+.arena-home-page .arena-home-feature-empty::before { background:none; }
+.arena-home-page .arena-home-feature-empty::after { opacity:.075; }
+.arena-home-page .arena-feature-empty-inner { max-width:850px; }
+.arena-home-page .arena-feature-heading { font-size:clamp(3.25rem,6.5vw,7.6rem); line-height:.95; letter-spacing:-.07em; text-wrap:balance; }
+.arena-home-page .arena-feature-description { max-width:550px; color:#d5e4f1; font-size:clamp(.91rem,1.05vw,1.08rem); }
+.arena-home-page .arena-feature-graphic { color:rgba(255,255,255,.07); font-size:clamp(16rem,29vw,37rem); }
+.arena-home-page .arena-feature-button { background:var(--arena-lime); color:#071a20; border-radius:10px; box-shadow:0 12px 34px rgba(52,209,199,.15); }
+.arena-home-page .arena-feature-button:hover { background:#9cf4ec; }
+.arena-home-page .arena-home-sidebar {
+  padding:clamp(22px,2.4vw,40px);
+  background:linear-gradient(155deg,rgba(20,45,68,.88),rgba(5,18,32,.84));
+  backdrop-filter:blur(16px);
+}
+.arena-home-page .arena-home-side-title { font-size:clamp(2rem,3vw,3.6rem); }
+.arena-home-page .arena-home-feature-media { min-height:560px; }
+.arena-home-page .arena-home-feature-image { min-height:360px; }
+.arena-home-page .arena-home-feature-content { background:linear-gradient(130deg,rgba(12,29,47,.96),rgba(5,17,33,.95)); }
+.arena-home-page .arena-home-feature-content .arena-feature-heading { font-size:clamp(2.1rem,3.2vw,4.1rem); }
+.arena-home-page .arena-home-content { padding-top:5px; }
+.arena-home-page .arena-score-ribbon { margin-top:clamp(16px,2vw,28px); border-color:var(--arena-hairline); }
+.arena-home-page .arena-discovery-nav { margin-bottom:clamp(24px,3vw,45px); }
+/* Keep featured art legible across the independently switchable light theme. */
+html[data-theme="light"] .arena-home-page .arena-hero-fullbleed { color:#fff; }
+html[data-theme="light"] .arena-home-page .arena-home-sidebar { background:linear-gradient(155deg,rgba(14,38,62,.95),rgba(5,18,32,.94)); color:#fff; }
+html[data-theme="light"] .arena-home-page .arena-home-side-title,
+html[data-theme="light"] .arena-home-page .arena-home-quicklink strong { color:#fff; }
+html[data-theme="light"] .arena-home-page .arena-home-side-description,
+html[data-theme="light"] .arena-home-page .arena-quick-label small { color:#d5e2ed; }
+html[data-theme="light"] .arena-home-page .arena-kicker,
+html[data-theme="light"] .arena-home-page .arena-home-side-title em { color:#9cf4ec; }
+html[data-theme="light"] .arena-home-page .arena-feature-heading { color:#fff; }
+@media(max-width:1023px) {
+  .arena-home-page .arena-home-hero-grid { grid-template-columns:1fr; }
+  .arena-home-page .arena-home-feature-empty { min-height:490px; }
+  .arena-home-page .arena-home-sidebar { display:grid; grid-template-columns:1fr 1fr; column-gap:22px; }
+  .arena-home-page .arena-home-side-header,.arena-home-page .arena-home-side-title,.arena-home-page .arena-home-side-description,.arena-home-page .arena-home-side-foot { grid-column:1; }
+  .arena-home-page .arena-home-quicklinks { grid-row:1 / span 5;grid-column:2; }
+}
+@media(max-width:639px) {
+  .arena-home-page .arena-hero-stage-inner { padding:23px 16px 30px; }
+  .arena-home-page .arena-home-topline { flex-wrap:wrap; }
+  .arena-home-page .arena-home-feature-empty { min-height:460px; padding:32px 22px; }
+  .arena-home-page .arena-feature-heading { font-size:clamp(2.8rem,12vw,4.4rem); }
+  .arena-home-page .arena-home-sidebar { display:flex; padding:24px 22px; }
+  .arena-home-page .arena-home-quicklinks { margin-top:8px; }
+  .arena-home-page .arena-home-feature-media { min-height:0; }
+  .arena-home-page .arena-home-feature-image { min-height:245px; }
+  .arena-home-page .arena-home-feature-content { padding:25px 22px; }
+  .arena-home-page .arena-home-feature-content .arena-feature-heading { font-size:clamp(2rem,8vw,3rem); }
+  .arena-home-page .arena-home-content { padding-inline:16px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .arena-home-page .arena-feature-button { transition:none; }
+}

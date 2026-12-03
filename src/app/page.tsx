@@ -38,14 +38,15 @@ export default async function HomePage() {
   const nextMatch = upcoming.items[0] ?? null;
 
   return (
-    <div className="container-page">
-      <div className="arena-signal-strip" aria-label="ArenaLive navigation and event status">
+    <div className="arena-home-page">
+      <div className="arena-signal-strip container-page" aria-label="ArenaLive navigation and event status">
         <span className="arena-signal-identity"><span className="arena-signal-led" /> ARENA / SIGNAL</span>
         <span className="arena-signal-line" />
         <span className="arena-signal-copy">{live.items.length > 0 ? `${live.items.length} live broadcasts` : "No verified live broadcasts right now"}</span>
         <Link href="/scores" className="arena-signal-score">MATCH CENTRE <span aria-hidden>↗</span></Link>
       </div>
-      <section aria-label="Featured" className="arena-home-hero pt-5 sm:pt-7">
+      <section aria-label="Featured" className="arena-home-hero arena-hero-fullbleed">
+        <div className="arena-hero-stage-inner">
         <div className="arena-home-topline">
           <span className="arena-kicker"><span className="arena-kicker-dot" /> THE GLOBAL SPORTS CLUBHOUSE</span>
           <span className="arena-edition">THE ACTION, ALL IN ONE PLACE</span>
@@ -95,8 +96,10 @@ export default async function HomePage() {
             <div className="arena-home-side-foot"><span className="arena-status-pip" /> STAY IN THE GAME <span>ARENA / LIVE</span></div>
           </aside>
         </div>
+        </div>
       </section>
 
+      <div className="container-page arena-home-content">
       <div className="arena-score-ribbon" aria-label="Quick access to upcoming fixtures">
         <div className="arena-score-ribbon-label"><span className="arena-ribbon-dot"/> NEXT IN PLAY <small>THE FIXTURE RADAR</small></div>
         <div className="arena-score-ribbon-items">
@@ -158,6 +161,7 @@ export default async function HomePage() {
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">{streamers.map((s) => <StreamerCard key={s.id} streamer={s} />)}</div>
         </Section>
       )}
+      </div>
     </div>
   );
 }
