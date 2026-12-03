@@ -1,4 +1,5 @@
 import {PmgcCoverage} from "@/components/PmgcCoverage";
+import { OfficialVideoHighlights } from "@/components/OfficialVideoHighlights";
 import type { Metadata } from "next";
 import { EmptyState, PageHeader, Pagination } from "@/components/blocks";
 import { VideoCard } from "@/components/cards";
@@ -22,10 +23,11 @@ export default async function VideosPage({ searchParams }: { searchParams: Searc
     <div className="container-page py-8">
       <PageHeader eyebrow="Replays" title="Videos" description="Public replays of recorded broadcasts. Unlisted and private videos never appear here." />
       <FilterBar action="/videos" sports={sports} values={{ ...filters, sort }} showLanguage={false} sorts={[{ value: "newest", label: "Newest" }, { value: "views", label: "Most viewed" }]} />
+      {page === 1 && !since && !filters.q && !filters.sport && <OfficialVideoHighlights />}
       {showCoverage && <PmgcCoverage />}
       {res.items.length ? (
         <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{res.items.map((v) => <VideoCard key={v.id} video={v} />)}</div>
-      ) : showCoverage ? null : (
+      ) : showCoverage || (page === 1 && !since && !filters.q && !filters.sport) ? null : (
         <EmptyState icon={<VideoIcon />} title="No videos found" description="Replays appear after a recorded broadcast finishes processing." />
       )}
       <Pagination page={res.page} total={res.total} pageSize={res.pageSize} basePath="/videos" params={{ ...filters, sort: get("sort"), since }} />

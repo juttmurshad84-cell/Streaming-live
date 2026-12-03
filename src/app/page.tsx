@@ -2,6 +2,7 @@ import { PmgcCoverage } from "@/components/PmgcCoverage";
 import { HomeUpcomingFixtures } from "@/components/HomeUpcomingFixtures";
 import { LiveSportsHome } from "@/components/LiveSportsHome";
 import { UpcomingStreamShowcase } from "@/components/UpcomingStreamShowcase";
+import { OfficialVideoHighlights } from "@/components/OfficialVideoHighlights";
 import Link from "next/link";
 import { hoursAgoIso } from "@/lib/time";
 import { Section } from "@/components/blocks";
@@ -20,7 +21,7 @@ import { getCurrentUser } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [user, live, sports, trending, upcoming, videos, streamers] = await Promise.all([
+  const [user, live, sports, trending, upcoming, videos, streamers, scheduled] = await Promise.all([
     getCurrentUser(),
     listPublicStreams({ status: "live", sort: "viewers", pageSize: 8 }),
     listSportsWithCounts(),
@@ -28,6 +29,7 @@ export default async function HomePage() {
     listMatches({ status: "upcoming", from: hoursAgoIso(3), pageSize: 6 }),
     listPublicVideos({ sort: "newest", pageSize: 8 }),
     listFeaturedStreamers(6),
+    listPublicStreams({ status: "scheduled", pageSize: 12 }),
   ]);
  
   const reminders = await reminderSet(user?.id ?? null, upcoming.items.map((m) => m.id));
@@ -70,7 +72,7 @@ export default async function HomePage() {
         {live.items.length > (hero ? 1 : 0) ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{live.items.slice(hero ? 1 : 0, 8).map((s) => <StreamCard key={s.id} stream={s} />)}</div>
         ) : (
-          <UpcomingStreamShowcase />
+          <UpcomingStreamShowcase streams={scheduled.items} matches={upcoming.items} />
         )}
       </Section>
 
@@ -95,6 +97,7 @@ export default async function HomePage() {
 
 
       <Section id="latest-videos" title="Latest videos" href="/videos">
+        <OfficialVideoHighlights />
         <PmgcCoverage />
         {videos.items.length > 0 && <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{videos.items.map(v=><VideoCard key={v.id} video={v}/>)}</div>}
       </Section>
