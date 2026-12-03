@@ -1,9 +1,10 @@
+import { PmgcCoverage } from "@/components/PmgcCoverage";
 import { HomeUpcomingFixtures } from "@/components/HomeUpcomingFixtures";
 import { LiveSportsHome } from "@/components/LiveSportsHome";
 import { UpcomingStreamShowcase } from "@/components/UpcomingStreamShowcase";
 import Link from "next/link";
 import { hoursAgoIso } from "@/lib/time";
-import { EmptyState, Section } from "@/components/blocks";
+import { Section } from "@/components/blocks";
 import { MatchCard, SportCard, StreamCard, StreamerCard, VideoCard } from "@/components/cards";
 import { StatusBadge, Thumbnail } from "@/components/media";
 import { CalendarIcon, PlayIcon, VideoIcon } from "@/components/icons";
@@ -94,11 +95,8 @@ export default async function HomePage() {
 
 
       <Section id="latest-videos" title="Latest videos" href="/videos">
-        {videos.items.length ? (
-          <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{videos.items.map((v) => <VideoCard key={v.id} video={v} />)}</div>
-        ) : (
-          <EmptyState icon={<VideoIcon />} title="No replays yet" description="Replays are published automatically once a recorded broadcast finishes processing." />
-        )}
+        <PmgcCoverage />
+        {videos.items.length > 0 && <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{videos.items.map(v=><VideoCard key={v.id} video={v}/>)}</div>}
       </Section>
 
       {streamers.length > 0 && (
