@@ -88,7 +88,7 @@ export default async function HomePage() {
       <Section id="upcoming" title="Upcoming matches" href="/upcoming">
         <HomeUpcomingFixtures hasLocal={upcoming.items.length > 0} />
         {upcoming.items.length ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{upcoming.items.map((m) => <MatchCard key={m.id} match={m} reminder={{ enabled: Boolean(user), set: reminders.has(m.id) }} />)}</div>
+          <div className="grid gap-4 w-full grid-cols-1 lg:grid-cols-2">{upcoming.items.map((m) => <MatchCard key={m.id} match={m} reminder={{ enabled: Boolean(user), set: reminders.has(m.id) }} />)}</div>
         ) : null}
       </Section>
 
