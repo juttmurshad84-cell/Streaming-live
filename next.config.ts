@@ -4,23 +4,10 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
   ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname
   : undefined;
 
-const isDev = process.env.NODE_ENV === "development";
-// The dev server is reached through a per-sandbox preview hostname
-// (https://<port>-<id>.e2b.app), which is not the host it was started with.
-// Without this, Next.js answers 403 for dev assets and Server Actions that
-// carry that Origin. Development only: the production config is unchanged.
-const previewOrigins = ["*.e2b.app"];
-
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  ...(isDev ? { allowedDevOrigins: previewOrigins } : {}),
-  experimental: {
-    serverActions: {
-      // Avatar + banner can be 5 MB each; Next.js defaults to a 1 MB Server Action body.
-      bodySizeLimit: "12mb",
-      ...(isDev ? { allowedOrigins: previewOrigins } : {}),
-    },
-  },
+  // Avatar + banner can be 5 MB each; Next.js defaults to a 1 MB Server Action body.
+  experimental: { serverActions: { bodySizeLimit: "12mb" } },
   images: {
     // Thumbnails are served from Supabase Storage, Cloudflare Stream and
     // TheSportsDB (team badges). Add further hosts here deliberately.
@@ -33,19 +20,22 @@ const nextConfig: NextConfig = {
     ],
   },
   async headers() {
-    const securityHeaders = [
-      { key: "X-Content-Type-Options", value: "nosniff" },
-      // Kept in production; omitted in development so the preview iframe can embed the dev server.
-      ...(isDev ? [] : [{ key: "X-Frame-Options", value: "SAMEORIGIN" }]),
-      { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+    return [
       {
-        key: "Permissions-Policy",
-        // camera/microphone are needed on our own origin for Go Live.
-        value: "camera=(self), microphone=(self), geolocation=(), payment=()",
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            // camera/microphone are needed on our own origin for Go Live.
+            value: "camera=(self), microphone=(self), geolocation=(), payment=()",
+          },
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+        ],
       },
-      { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
     ];
-    return [{ source: "/:path*", headers: securityHeaders }];
   },
 };
 

@@ -41,59 +41,19 @@ export default async function WatchPage({ params }: Props) {
   ]);
   const live = stream.status === "live";
   const m = stream.match;
-
   return (
     <div className="container-page py-4 sm:py-6">
-      {/* Broadcast player header */}
-      <div className="watch-player-frame arena-fade-in">
-        <Player kind="stream" id={stream.id} title={stream.title} poster={stream.thumbnail_url} />
-      </div>
-
-      <div className="mt-4">
-        <div className="flex flex-wrap items-center gap-2"><StatusBadge status={stream.status} isFixture={stream.isFixture} />{stream.visibility !== "public" && <span className="chip capitalize">{stream.visibility}</span>}{stream.sport && <Link href={`/sports/${stream.sport.slug}`} className="chip hover:text-fg">{stream.sport.name}</Link>}{stream.language && <span className="chip">{languageName(stream.language)}</span>}</div>
-        <h1 className="arena-display mt-2 text-2xl font-bold leading-tight sm:text-3xl">{stream.title}</h1>
-      </div>
-
-      {/* Match highlight - clean broadcast scoreboard */}
-      {m && (
-        <div className="mt-6 match-highlight arena-fade-in">
-          <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-line">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted">{m.competition?.name ?? stream.sport?.name}</span>
-            <span className="inline-flex items-center gap-1 rounded-md bg-live/20 text-live border border-live/40 px-2 py-0.5 text-[10px] font-bold tracking-wide uppercase">
-              <span className="live-dot" aria-hidden />
-              {m.status === "live" ? "LIVE" : m.status === "scheduled" ? "UPCOMING" : "FINISHED"}
-            </span>
-          </div>
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 py-4">
-            <div className="flex min-w-0 flex-col items-center gap-1 text-center"><TeamLogo team={m.home_team} size={32} /><span className="line-clamp-1 text-sm font-medium">{m.home_team?.name ?? "TBC"}</span></div>
-            <div className="text-center">
-              {m.home_score != null && m.away_score != null && m.status !== "scheduled" ? (
-                <span className="text-2xl font-bold tabular-nums">{m.home_score}<span className="mx-1 text-muted">–</span>{m.away_score}</span>
-              ) : (
-                <span className="text-sm font-semibold text-muted">vs</span>
-              )}
-              {m.status === "live" && (m as { period?: string | null }).period && <p className="mt-0.5 text-[10px] font-bold uppercase text-live">{ (m as { period?: string | null }).period }</p>}
-            </div>
-            <div className="flex min-w-0 flex-col items-center gap-1 text-center"><TeamLogo team={m.away_team} size={32} /><span className="line-clamp-1 text-sm font-medium">{m.away_team?.name ?? "TBC"}</span></div>
-          </div>
-          <div className="px-4 pb-3 flex items-center justify-between text-xs text-muted">
-            <time dateTime={(m as { starts_at?: string }).starts_at} suppressHydrationWarning>{(m as { starts_at?: string }).starts_at && formatDateTime((m as { starts_at?: string }).starts_at)} UTC</time>
-            <Link href={`/matches/${m.id}`} className="rounded-lg border border-line px-2.5 py-1 text-[11px] font-semibold text-accent hover:border-accent">Match details</Link>
-          </div>
-        </div>
-      )}
-
-      <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0 space-y-4">
+          <Player kind="stream" id={stream.id} title={stream.title} poster={stream.thumbnail_url} />
           <div className="watch-details space-y-3">
+            <div className="flex flex-wrap items-center gap-2"><StatusBadge status={stream.status} isFixture={stream.isFixture} />{stream.visibility !== "public" && <span className="chip capitalize">{stream.visibility}</span>}{stream.sport && <Link href={`/sports/${stream.sport.slug}`} className="chip hover:text-fg">{stream.sport.name}</Link>}{stream.language && <span className="chip">{languageName(stream.language)}</span>}</div>
+            <h1 className="text-xl font-bold leading-tight sm:text-2xl">{stream.title}</h1>
             <div className="flex flex-wrap items-center justify-between gap-3">
               {stream.owner && (
                 <div className="flex items-center gap-3">
                   <Link href={`/streamer/${stream.owner.username}`}><Avatar src={stream.owner.avatar_url} name={stream.owner.display_name} size={44} /></Link>
-                  <div>
-                    <Link href={`/streamer/${stream.owner.username}`} className="font-semibold hover:text-accent">{stream.owner.display_name}</Link>
-                    <p className="text-xs text-muted">{formatCount(stream.owner.follower_count) || 0} followers</p>
-                  </div>
+                  <div><Link href={`/streamer/${stream.owner.username}`} className="font-semibold hover:text-accent">{stream.owner.display_name}</Link><p className="text-xs text-muted">{formatCount(stream.owner.follower_count) || 0} followers</p></div>
                   <FollowButton streamerId={stream.owner_id} initial={following} signedIn={Boolean(user)} isSelf={isOwner} next={path} compact />
                 </div>
               )}
@@ -105,12 +65,19 @@ export default async function WatchPage({ params }: Props) {
                 {isOwner && <Link href={`/dashboard/streams/${stream.id}/edit`} className="btn-secondary">Manage</Link>}
               </div>
             </div>
+            {m && (
+              <Link href={`/matches/${m.id}`} className="card flex items-center gap-3 p-3 hover:border-accent/50">
+                <TeamLogo team={m.home_team} size={32} /><TeamCountryFlag country={m.home_team?.country} teamName={m.home_team?.name} /><span className="text-sm font-medium">{m.home_team?.name}</span>
+                <span className="font-bold tabular-nums">{m.home_score != null && m.away_score != null && m.status !== "scheduled" ? `${m.home_score} – ${m.away_score}` : "vs"}</span>
+                <span className="text-sm font-medium">{m.away_team?.name}</span><TeamCountryFlag country={m.away_team?.country} teamName={m.away_team?.name} /><TeamLogo team={m.away_team} size={32} />
+                <span className="ml-auto text-xs text-muted">Match details →</span>
+              </Link>
+            )}
             {stream.description && <div className="card whitespace-pre-line p-4 text-sm text-muted">{stream.description}</div>}
             {stream.scheduled_start && !live && stream.status !== "ended" && <p className="text-sm text-muted">Scheduled for {formatDateTime(stream.scheduled_start)} UTC.</p>}
             <p className="text-xs text-muted/80">Streamed by its owner, who has confirmed they hold the rights to broadcast this content. Think it infringes? <Link href="/copyright-policy#complaint" className="text-accent hover:underline">File a copyright complaint</Link>.</p>
           </div>
         </div>
-
         <aside className="min-w-0 lg:h-[calc(100vh-7rem)] lg:max-h-[46rem]">
           {stream.isFixture ? (
             <div className="card p-4 text-sm text-muted">Chat is disabled for sample fixtures.</div>
@@ -119,8 +86,7 @@ export default async function WatchPage({ params }: Props) {
           )}
         </aside>
       </div>
-
-      {related.items.length > 0 && <Section title={`More live${stream.sport ? ` in ${stream.sport.name}` : ""}`} href="/live" className="mt-8"><div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{related.items.map((s) => <StreamCard key={s.id} stream={s} />)}</div></Section>}
+      {related.items.length > 0 && <Section title={`More live${stream.sport ? ` in ${stream.sport.name}` : ""}`} href="/live"><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{related.items.map((s) => <StreamCard key={s.id} stream={s} />)}</div></Section>}
     </div>
   );
 }
