@@ -1,11 +1,16 @@
+import { PmgcCoverage } from "@/components/PmgcCoverage";
+import { HomeUpcomingFixtures } from "@/components/HomeUpcomingFixtures";
 import { LiveSportsHome } from "@/components/LiveSportsHome";
+import { UpcomingStreamShowcase } from "@/components/UpcomingStreamShowcase";
 import Link from "next/link";
+import { hoursAgoIso } from "@/lib/time";
 import { Section } from "@/components/blocks";
-import { MatchCard, SportCard, StreamCard, VideoCard } from "@/components/cards";
+import { MatchCard, SportCard, StreamCard, StreamerCard, VideoCard } from "@/components/cards";
 import { StatusBadge, Thumbnail } from "@/components/media";
 import { CalendarIcon, PlayIcon, VideoIcon } from "@/components/icons";
 
 import { listMatches, reminderSet } from "@/lib/data/matches";
+import { listFeaturedStreamers } from "@/lib/data/profiles";
 import { listSportsWithCounts } from "@/lib/data/sports";
 import { listPublicStreams, listTrendingStreams } from "@/lib/data/streams";
 import { listPublicVideos } from "@/lib/data/videos";
@@ -15,53 +20,89 @@ import { getCurrentUser } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [user, live, sports, upcoming, videos] = await Promise.all([
+  const [user, live, sports, trending, upcoming, videos, streamers] = await Promise.all([
     getCurrentUser(),
-    listPublicStreams({ status: "live", sort: "viewers", pageSize: 6 }),
+    listPublicStreams({ status: "live", sort: "viewers", pageSize: 8 }),
     listSportsWithCounts(),
-    listMatches({ status: "upcoming", from: new Date().toISOString(), pageSize: 6 }),
-    listPublicVideos({ sort: "newest", pageSize: 6 }),
+    listTrendingStreams(6),
+    listMatches({ status: "upcoming", from: hoursAgoIso(3), pageSize: 6 }),
+    listPublicVideos({ sort: "newest", pageSize: 8 }),
+    listFeaturedStreamers(6),
   ]);
-
+ 
   const reminders = await reminderSet(user?.id ?? null, upcoming.items.map((m) => m.id));
+  // "Featured" is editorial-free and honest: the most-watched live stream, else the next fixture.
+  const hero = live.items[0] ?? null;
   const nextMatch = upcoming.items[0] ?? null;
 
   return (
     <div className="container-page">
-      {/* Live now */}
-      <Section id="live-now" title="Live now" href="/live">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {live.items.map((s) => <StreamCard key={s.id} stream={s} />)}
-        </div>
-      </Section>
-
-      {/* Live scores */}
-      <LiveSportsHome />
-
-      {/* Browse sports */}
-      <Section id="browse-sports" title="Browse sports" href="/sports">
-        <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">{sports.map((s) => <SportCard key={s.id} sport={s} />)}</div>
-      </Section>
-
-      {/* Latest videos */}
-      <Section id="latest-videos" title="Latest videos" href="/videos">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{videos.items.map((v) => <VideoCard key={v.id} video={v} />)}</div>
-      </Section>
-
-      {/* Quick upcoming link if there's a next match */}
-      {nextMatch && (
-        <section className="pt-8 sm:pt-10 arena-fade-in">
-          <div className="stream-card flex items-center justify-between p-6 sm:p-8 h-64 sm:h-80">
-            <div className="max-w-2xl">
-              <p className="text-xs font-semibold uppercase tracking-widest text-primary">Next up</p>
-              <h1 className="arena-display mt-1 text-2xl font-bold leading-tight tracking-tight sm:text-4xl">{nextMatch.title}</h1>
-              <p className="mt-3 text-xs text-muted">{formatDateTime(nextMatch.starts_at)} UTC</p>
-            </div>
-            <div>
-              <Link href={`/matches/${nextMatch.id}`} className="btn-primary px-6 py-3"><CalendarIcon width={18} height={18} />View match</Link>
+      <section aria-label="Featured" className="pt-6 sm:pt-8">
+        {hero ? (
+          <div className="grid overflow-hidden rounded-3xl border border-line bg-card shadow-card lg:grid-cols-[1.6fr_1fr]">
+            <Link href={`/watch/${hero.id}`} className="group relative block">
+              <Thumbnail src={hero.thumbnail_url} alt={hero.thumbnail_alt || hero.title} focusX={hero.thumbnail_focus_x} focusY={hero.thumbnail_focus_y} sportSlug={hero.sport?.slug} priority sizes="(min-width:1024px) 60vw, 100vw" className="h-full min-h-60 rounded-none lg:aspect-auto">
+                <div className="absolute left-4 top-4"><StatusBadge status="live" isFixture={hero.isFixture} /></div>
+              </Thumbnail>
+            </Link>
+            <div className="flex flex-col justify-center gap-4 p-6 sm:p-8">
+              <p className="text-xs font-semibold uppercase tracking-widest text-accent">{hero.isFixture ? "Sample stream" : "Featured · Live now"}</p>
+              <h1 className="text-2xl font-bold leading-tight tracking-tight sm:text-4xl">{hero.title}</h1>
+              {hero.description && <p className="line-clamp-3 text-sm text-muted">{hero.description}</p>}
+              <p className="text-sm text-muted">{hero.owner?.display_name}{hero.sport && <> · {hero.sport.name}</>}{!hero.isFixture && hero.viewers != null && <> · {formatCount(hero.viewers) || 0} watching</>}</p>
+              <div><Link href={`/watch/${hero.id}`} className="btn-primary px-6 py-3"><PlayIcon width={18} height={18} />Watch now</Link></div>
             </div>
           </div>
-        </section>
+        ) : (
+          <div className="arena-hero relative overflow-hidden rounded-3xl border border-line p-8 shadow-card sm:p-12 lg:py-16">
+            <p className="text-xs font-semibold uppercase tracking-widest text-accent">ArenaLive</p>
+            <h1 className="mt-2 max-w-2xl text-3xl font-bold tracking-tight sm:text-5xl">Live sports, fixtures and replays in one place.</h1>
+            <p className="arena-hero-subtitle mt-3 max-w-xl text-muted">Nothing is live right now. {nextMatch ? <>Next up: <strong className="text-fg">{nextMatch.title}</strong> — {formatDateTime(nextMatch.starts_at)} UTC.</> : "Check back soon, or browse replays below."}</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              {nextMatch ? <Link href={`/matches/${nextMatch.id}`} className="btn-primary"><CalendarIcon width={18} height={18} />View next match</Link> : <Link href="/upcoming" className="btn-primary"><CalendarIcon width={18} height={18} />Upcoming fixtures</Link>}
+              <Link href="/videos" className="btn-secondary"><VideoIcon width={18} height={18} />Browse replays</Link>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <Section id="live-now" title="Live now" href="/live">
+        {live.items.length > (hero ? 1 : 0) ? (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{live.items.slice(hero ? 1 : 0, 8).map((s) => <StreamCard key={s.id} stream={s} />)}</div>
+        ) : (
+          <UpcomingStreamShowcase />
+        )}
+      </Section>
+
+      <LiveSportsHome />
+
+      <Section id="browse-sports" title="Browse sports" href="/sports">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">{sports.map((s) => <SportCard key={s.id} sport={s} />)}</div>
+      </Section>
+
+      {trending.length > 0 && (
+        <Section id="trending" title="Trending" href="/live?sort=viewers">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{trending.map((s) => <StreamCard key={s.id} stream={s} />)}</div>
+        </Section>
+      )}
+
+      <Section id="upcoming" title="Upcoming matches" href="/upcoming">
+        <HomeUpcomingFixtures hasLocal={upcoming.items.length > 0} />
+        {upcoming.items.length ? (
+          <div className="grid gap-4 w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-h-48">{upcoming.items.map((m) => <MatchCard key={m.id} match={m} reminder={{ enabled: Boolean(user), set: reminders.has(m.id) }} />)}</div>
+        ) : null}
+      </Section>
+
+
+      <Section id="latest-videos" title="Latest videos" href="/videos">
+        <PmgcCoverage />
+        {videos.items.length > 0 && <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{videos.items.map(v=><VideoCard key={v.id} video={v}/>)}</div>}
+      </Section>
+
+      {streamers.length > 0 && (
+        <Section id="streamers" title="Featured streamers">
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">{streamers.map((s) => <StreamerCard key={s.id} streamer={s} />)}</div>
+        </Section>
       )}
     </div>
   );

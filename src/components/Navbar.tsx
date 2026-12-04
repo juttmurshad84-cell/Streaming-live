@@ -17,9 +17,9 @@ export const NAV = [
 
 export function Logo({ className = "" }: { className?: string }) {
   return (
-    <a href="/" className={`inline-flex items-center gap-2 arena-display font-bold tracking-tight ${className}`} aria-label="ArenaLive home">
-      <span className="rounded-lg bg-primary px-2 py-1 text-xs font-bold">A</span>
-      <span>Arena<span className="text-accent">Live</span></span>
+    <a href="/" className={`inline-flex items-center gap-2 font-bold tracking-tight ${className}`} aria-label="ArenaLive home">
+      <img src="/arenalive-mark.svg" alt="" width={32} height={32} className="h-8 w-8 shrink-0" />
+      <span className="text-lg">Arena<span className="text-accent">Live</span></span>
     </a>
   );
 }
@@ -30,11 +30,11 @@ export async function Navbar() {
   const streamer = hasRole(user, "streamer");
   const staff = hasRole(user, "moderator");
   return (
-    <header className="sticky top-0 z-[60] border-b border-line/50 bg-bg/80 backdrop-blur-md">
-      <div className="container-page flex h-16 items-center gap-4 lg:gap-8">
+    <header className="sticky top-0 z-[60] pointer-events-auto border-b border-line/80 bg-bg/85 backdrop-blur-xl">
+      <div className="container-page flex h-16 items-center gap-3 lg:gap-6">
         <Logo />
         <nav aria-label="Primary" className="hidden items-center gap-1 lg:flex">
-          {NAV.map((n) => <a key={n.href} href={n.href} className="rounded-lg px-3 py-2 text-xs font-bold uppercase tracking-wider text-muted transition-colors hover:bg-card hover:text-fg">{n.label}</a>)}
+          {NAV.map((n) => <a key={n.href} href={n.href} className="rounded-lg px-3 py-2 text-sm font-medium text-muted transition-colors hover:bg-card hover:text-fg">{n.label}</a>)}
         </nav>
         <form action="/search" role="search" className="ml-auto hidden max-w-sm flex-1 md:block">
           <label htmlFor="nav-search" className="sr-only">Search</label>
@@ -51,7 +51,7 @@ export async function Navbar() {
               {streamer && <Link href="/dashboard/go-live" className="btn-primary btn-sm hidden sm:inline-flex"><CameraIcon width={16} height={16} />Go live</Link>}
               <Link href="/dashboard/notifications" className="btn-ghost relative p-2" aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}>
                 <BellIcon />
-                {unread > 0 && <span className="absolute right-0 top-0.5 grid min-w-[16px] h-[16px] place-items-center rounded-full bg-live px-1 text-[10px] font-bold leading-none text-white">{unread > 9 ? "9+" : unread}</span>}
+                {unread > 0 && <span className="absolute right-0.5 top-0.5 grid min-w-4 place-items-center rounded-full bg-live px-1 text-[10px] font-bold leading-4 text-white">{unread > 9 ? "9+" : unread}</span>}
               </Link>
               <Dropdown label="Account menu" trigger={<Avatar src={user.profile.avatar_url} name={user.profile.display_name} size={34} />}>
                 <div className="border-b border-line px-3 py-2"><p className="truncate text-sm font-semibold">{user.profile.display_name}</p><p className="truncate text-xs text-muted">@{user.profile.username}</p></div>
