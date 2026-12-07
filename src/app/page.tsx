@@ -4,6 +4,8 @@ import { OfficialVideoHighlights } from "@/components/OfficialVideoHighlights";
 import { HomeSportsHero } from "@/components/HomeSportsHero";
 import { HomeUpcomingFixtures } from "@/components/HomeUpcomingFixtures";
 import { LiveSportsHome } from "@/components/LiveSportsHome";
+import { WatchOnlyChannels } from "@/components/WatchOnlyChannels";
+import { getWatchChannels } from "@/lib/live/watch-channels";
 import { UpcomingStreamShowcase } from "@/components/UpcomingStreamShowcase";
 import { hoursAgoIso } from "@/lib/time";
 import { Section } from "@/components/blocks";
@@ -29,6 +31,7 @@ export default async function HomePage() {
     listFeaturedStreamers(6),
   ]);
  
+  const watchChannels = getWatchChannels();
   const reminders = await reminderSet(user?.id ?? null, upcoming.items.map((m) => m.id));
   // "Featured" is editorial-free and honest: the most-watched live stream, else the next fixture.
   const hero = live.items[0] ?? null;
@@ -45,7 +48,9 @@ export default async function HomePage() {
       } : null} account={user ? { displayName: user.profile.display_name, avatarUrl: user.profile.avatar_url } : null} />
       <div className="container-page">
       <Section id="live-now" title="Live now" href="/live">
-        {live.items.length > 0 ? (
+        {watchChannels.length > 0 ? (
+          <WatchOnlyChannels channels={watchChannels} compact />
+        ) : live.items.length > 0 ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{live.items.slice(0, 8).map((s) => <StreamCard key={s.id} stream={s} />)}</div>
         ) : (
           <UpcomingStreamShowcase />
