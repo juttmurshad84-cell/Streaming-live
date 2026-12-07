@@ -538,7 +538,7 @@ body:has(.arena-home-slider) header.sticky .btn-primary:hover { background: #1d4
 @keyframes arena-cards-slide { from { opacity:.56; transform:translateX(34px); } to { opacity:1; transform:translateX(0); } }
 @keyframes arena-step-fill { from { width:0; } to { width:100%; } }
 /* The reference places navigation inside the hero. Hide the duplicate site header on the homepage only. */
-body:has(.arena-kinetic-hero) header.sticky { display:none !important; }
+/* Shared site navigation also overlays the home hero; do not hide it. */
 @media (max-width: 1199px) {
   .arena-kinetic-hero, .arena-kinetic-hero__inner { min-height: 690px; }
   .arena-kinetic-hero__header { height: 98px; }
@@ -620,4 +620,111 @@ h1, h2, h3, h4, h5, h6 {
 @media (max-width:540px) {
   .arena-kinetic-hero__card-title { font-size:22px; }
   .arena-kinetic-hero__card-copy { bottom:17px; }
+}
+
+
+/* Shared ArenaLive banner navigation on every page. */
+.arena-global-nav {
+  width:100%;
+  background:rgba(5,15,30,.96);
+  color:#fff;
+  border-bottom:1px solid rgba(255,255,255,.12);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  box-shadow:0 8px 26px rgba(0,0,0,.09);
+}
+.arena-global-nav__inner {
+  box-sizing:border-box;
+  width:100%;
+  max-width:1800px;
+  height:94px;
+  padding:0 clamp(30px,4.5vw,96px);
+  margin:auto;
+  display:flex;
+  align-items:center;
+  gap:clamp(14px,1.8vw,28px);
+}
+.arena-global-nav__logo {
+  display:inline-flex;
+  flex-shrink:0;
+  align-items:center;
+  gap:8px;
+  color:#fff;
+  font-size:clamp(23px,2vw,35px);
+  font-weight:850;
+  line-height:1;
+  letter-spacing:-.045em;
+  white-space:nowrap;
+  text-decoration:none;
+}
+.arena-global-nav__logo img { display:block; width:clamp(30px,2.6vw,42px); height:auto; }
+.arena-global-nav__logo>span>span { color:#3b82f6; }
+.arena-global-nav__links { display:flex; align-items:center; justify-content:flex-end; gap:clamp(14px,2.2vw,40px); margin-left:auto; min-width:0; }
+.arena-global-nav__link {
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  padding:16px 0;
+  color:rgba(255,255,255,.85);
+  text-decoration:none;
+  text-transform:uppercase;
+  letter-spacing:.045em;
+  font-size:clamp(10px,.89vw,13px);
+  line-height:1;
+  font-weight:800;
+  white-space:nowrap;
+  transition:color .2s ease;
+}
+.arena-global-nav__link:hover,.arena-global-nav__link[aria-current="page"] { color:#fff; }
+.arena-global-nav__link:hover::after,.arena-global-nav__link[aria-current="page"]::after {
+  content:""; position:absolute; left:0; right:0; bottom:5px; height:3px; border-radius:5px; background:#2563eb;
+}
+.arena-global-nav__utilities { display:flex; flex-shrink:0; align-items:center; gap:clamp(9px,1.2vw,16px); padding-left:clamp(10px,1.3vw,20px); border-left:1px solid rgba(255,255,255,.3); }
+.arena-global-nav__icon { display:inline-grid; place-items:center; width:30px; height:36px; color:#fff; transition:color .18s ease; text-decoration:none; }
+.arena-global-nav__icon:hover { color:#60a5fa; }
+.arena-global-nav__theme .btn-ghost { background:transparent; border-color:rgba(255,255,255,.18); color:#fff; }
+.arena-global-nav__theme .btn-ghost:hover { background:rgba(255,255,255,.12); }
+.arena-global-nav__avatar { display:grid; place-items:center; width:34px; height:34px; overflow:hidden; border-radius:50%; }
+.arena-global-nav__notifications { position:relative; }
+.arena-global-nav__unread { position:absolute; right:-3px; top:-3px; min-width:16px; padding:0 3px; border-radius:99px; background:#2563eb; color:white; font-size:10px; font-weight:750; line-height:16px; text-align:center; }
+.arena-global-nav__go-live { align-items:center; gap:7px; padding:8px 12px; border:1px solid rgba(96,165,250,.52); border-radius:40px; color:#fff; background:rgba(37,99,235,.15); font-size:12px; font-weight:750; }
+.arena-global-nav__mobile-wrap { display:none; }
+.arena-global-nav__mobile-toggle { display:none; align-items:center; justify-content:center; color:#fff; width:36px; height:40px; }
+.arena-global-nav__menu-panel { background:#101b2d; border-color:rgba(255,255,255,.19); }
+.arena-global-nav__mobile-link { display:block; border-radius:8px; padding:11px 12px; color:#fff; text-decoration:none; font-size:13px; font-weight:700; }
+.arena-global-nav__mobile-link:hover,.arena-global-nav__mobile-link[aria-current="page"] { background:rgba(37,99,235,.24); }
+.arena-global-nav__mobile-theme { display:flex; align-items:center; justify-content:space-between; gap:8px; border-top:1px solid rgba(255,255,255,.1); padding:10px 12px; color:#fff; font-size:12px; }
+/* Root navbar sits in the hero's top 94px on the home page, no duplicate header. */
+body:has(.arena-kinetic-hero) > .arena-global-nav { position:absolute; z-index:80; top:auto; left:0; border:0; box-shadow:none; background:transparent; backdrop-filter:none; -webkit-backdrop-filter:none; }
+.arena-kinetic-hero__nav-spacer { height:122px; flex-shrink:0; }
+body:has(.arena-kinetic-hero) .arena-global-nav__inner { height:122px; }
+/* Only the preview artwork gets taller — original 4-column card grid stays intact. */
+#live-now .grid > a.group > .aspect-video { aspect-ratio:1.47/1 !important; }
+@media (max-width:1199px) {
+  .arena-global-nav__inner { height:83px; padding:0 26px; }
+  .arena-global-nav__links { gap:13px; }
+  .arena-kinetic-hero__nav-spacer { height:98px; }
+  body:has(.arena-kinetic-hero) .arena-global-nav__inner { height:98px; }
+}
+@media (max-width:1000px) {
+  .arena-global-nav__links { display:none; }
+  .arena-global-nav__utilities { margin-left:auto; }
+  .arena-global-nav__mobile-wrap { display:block; }
+  .arena-global-nav__mobile-toggle { display:flex; }
+}
+@media (max-width:900px) {
+  body:has(.arena-kinetic-hero) .arena-global-nav__inner { height:86px; }
+  .arena-kinetic-hero__nav-spacer { height:86px; }
+}
+@media (max-width:540px) {
+  .arena-global-nav__inner { height:75px; padding:0 20px; gap:10px; }
+  .arena-global-nav__logo { font-size:25px; }
+  .arena-global-nav__theme { display:none; }
+  .arena-global-nav__utilities { gap:8px; padding-left:10px; }
+  .arena-global-nav__icon { width:25px; }
+  .arena-kinetic-hero__nav-spacer { height:75px; }
+  body:has(.arena-kinetic-hero) .arena-global-nav__inner { height:75px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .arena-global-nav__link,.arena-global-nav__icon { transition:none; }
 }
