@@ -165,7 +165,7 @@ export function LiveSportsHomeClient({ initial, initialFeed }: { initial: EspnMa
         <button type="button" onClick={() => navigateRail(-1)} disabled={!railState.canPrev} aria-label="Previous scores" className="flex h-7 w-8 items-center justify-center rounded-lg border border-line bg-card text-fg transition hover:border-accent/50 hover:text-accent disabled:cursor-not-allowed disabled:opacity-35">←</button>
         <button type="button" onClick={() => navigateRail(1)} disabled={!railState.canNext} aria-label="Next scores" className="flex h-7 w-8 items-center justify-center rounded-lg border border-line bg-card text-fg transition hover:border-accent/50 hover:text-accent disabled:cursor-not-allowed disabled:opacity-35">→</button>
       </div>}
-      <div ref={scoreRail} onScroll={updateRail} className="grid grid-flow-col auto-cols-[100%] gap-3 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:auto-cols-[calc((100%_-_0.75rem)/2)] lg:auto-cols-[calc((100%_-_1.5rem)/3)]" role="region" aria-label="Live scores and today's results" tabIndex={0}>
+      <div ref={scoreRail} onScroll={updateRail} className="grid grid-flow-col auto-cols-[100%] gap-3 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-6 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:auto-cols-[calc((100%_-_0.75rem)/2)] lg:auto-cols-[calc((100%_-_1.5rem)/3)]" role="region" aria-label="Live scores and today's results" tabIndex={0}>
         {showing.map(c => <MiniCard key={c.key} m={c} />)}
       </div>
     </div> : <div className="card p-5 text-sm text-muted">No verified match data returned for these selected leagues today. Explore all leagues and dates in the Match Centre.</div>}
