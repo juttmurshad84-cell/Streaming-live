@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AuthorizedHlsBroadcast } from "@/components/AuthorizedHlsBroadcast";
 import { getWatchChannels, watchSportLabel } from "@/lib/live/watch-channels";
+import { isWatchChannelOnline } from "@/lib/live/watch-availability";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ channelId: string }> };
@@ -18,6 +19,7 @@ export default async function LiveWatchPage({ params }: Props) {
   const { channelId } = await params;
   const channel = getWatchChannels().find((item) => item.id === channelId);
   if (!channel) notFound();
+  const online = await isWatchChannelOnline(channel);
   return (
     <main className="container-page space-y-6 py-6 sm:py-10">
       <nav aria-label="Breadcrumb" className="text-sm text-muted"><Link href="/live" className="hover:text-accent">Live channels</Link> <span aria-hidden> / </span> {watchSportLabel(channel.sport)}</nav>
@@ -27,7 +29,13 @@ export default async function LiveWatchPage({ params }: Props) {
         {channel.competition && <p className="mt-2 text-sm text-muted">{channel.competition}</p>}
         {(channel.home || channel.away) && <p className="mt-2 text-base font-medium">{[channel.home, channel.away].filter(Boolean).join(" vs ")}</p>}
       </div>
-      <AuthorizedHlsBroadcast title={channel.title} url={channel.hlsUrl} />
+      {online ? <AuthorizedHlsBroadcast title={channel.title} url={channel.hlsUrl} /> : (
+        <div className="card flex aspect-video flex-col items-center justify-center gap-3 p-6 text-center">
+          <p className="text-xl font-bold">This channel is offline</p>
+          <p className="max-w-md text-sm text-muted">Its HLS broadcast is not currently active. Offline channels are removed from the live listing automatically.</p>
+          <Link href="/live" className="btn-secondary">Browse live matches</Link>
+        </div>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
         <p>Native ArenaLive player · Playback starts when the configured source is online.</p>
         <Link href="/live" className="font-semibold text-accent hover:underline">View all live channels →</Link>
