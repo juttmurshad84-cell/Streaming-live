@@ -17,6 +17,7 @@ type HeroSlide = {
   id: string;
   category: string;
   title: string;
+  cardTitle: string;
   description: string;
   background: string;
   thumbnail: string;
@@ -29,55 +30,60 @@ type HeroSlide = {
 const SLIDES: HeroSlide[] = [
   {
     id: "arena",
+    cardTitle: "ARENALIVE\nSPORTS HUB",
     category: "Live Sports Hub",
     title: "STREAM THE\nBIGGEST MATCHES",
     description: "Live games, upcoming fixtures, highlights and premium matchday coverage across football, cricket, basketball and esports.",
     background: "/sports/football.webp",
-    thumbnail: "/banners/arena-card-hub.webp",
+    thumbnail: "/banners/arena-card-hub-clean.webp",
     href: "/upcoming",
     cta: "Explore Matches",
     imagePosition: "center center",
   },
   {
     id: "football",
+    cardTitle: "UEFA\nMATCHDAY",
     category: "Football / Match Centre",
     title: "UEFA\nMATCHDAY",
     description: "Big match energy, tournament fixtures, results, and moments worth watching again.",
     background: "/banners/arena-mobile-football.webp",
-    thumbnail: "/banners/arena-card-football.webp",
+    thumbnail: "/banners/arena-card-football-clean.webp",
     href: "/sports/football",
     cta: "Explore Football",
     imagePosition: "center center",
   },
   {
     id: "cricket",
+    cardTitle: "ICC\nCRICKET",
     category: "Cricket / Match Centre",
     title: "ICC\nCRICKET",
     description: "Every ball matters. Follow cricket fixtures, match coverage, scores and highlights.",
     background: "/banners/arena-mobile-cricket.webp",
-    thumbnail: "/banners/arena-card-cricket.webp",
+    thumbnail: "/banners/arena-card-cricket-clean.webp",
     href: "/sports/cricket",
     cta: "Explore Cricket",
     imagePosition: "center center",
   },
   {
     id: "basketball",
+    cardTitle: "NBA\nTONIGHT",
     category: "Basketball / Match Centre",
     title: "NBA\nTONIGHT",
     description: "Courtside intensity, upcoming basketball games, results and standout plays.",
     background: "/banners/arena-mobile-basketball.webp",
-    thumbnail: "/banners/arena-card-basketball.webp",
+    thumbnail: "/banners/arena-card-basketball-clean.webp",
     href: "/sports/basketball",
     cta: "Explore Basketball",
     imagePosition: "center center",
   },
   {
     id: "esports",
+    cardTitle: "PMGC\nFINALS",
     category: "Esports / Tournament Centre",
     title: "PMGC\nFINALS",
     description: "Step into the esports arena for tournament updates, match schedules and video highlights.",
     background: "/banners/arena-mobile-esports.webp",
-    thumbnail: "/banners/arena-card-esports.webp",
+    thumbnail: "/banners/arena-card-esports-clean.webp",
     href: "/sports/esports",
     cta: "Explore Esports",
     imagePosition: "center center",
@@ -85,7 +91,7 @@ const SLIDES: HeroSlide[] = [
 ];
 
 const AUTOPLAY_MS = 6600;
-const ZOOM_MS = 780;
+const ZOOM_MS = 1020;
 
 type Zoom = {
   target: number;
@@ -176,7 +182,7 @@ export function HomeSportsHero({ featured }: { featured?: FeaturedHeroStream | n
     timers.current.push(setTimeout(() => {
       activeRef.current = index;
       setActive(index);
-    }, Math.round(ZOOM_MS * .55)));
+    }, Math.round(ZOOM_MS * .68)));
     timers.current.push(setTimeout(() => {
       setZoom(null);
       zoomBusy.current = false;
@@ -288,6 +294,12 @@ export function HomeSportsHero({ featured }: { featured?: FeaturedHeroStream | n
               disabled={Boolean(zoom)}
             >
               <img src={slide.thumbnail} alt="" loading="lazy" />
+              <span className="arena-kinetic-hero__card-copy" aria-hidden="true">
+                <span className="arena-kinetic-hero__card-title">
+                  {slide.cardTitle.split("\n").map((line) => <span key={line}>{line}</span>)}
+                </span>
+                <span className="arena-kinetic-hero__card-rule" />
+              </span>
               <span className="arena-kinetic-hero__card-shine" aria-hidden="true" />
             </button>)}
           </div>
