@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { CSSProperties, TouchEvent as ReactTouchEvent } from "react";
 
-/** The supplied reference artwork is used without redrawing the initial desktop slide. */
 export type FeaturedHeroStream = {
   title: string;
   description?: string;
@@ -13,198 +13,298 @@ export type FeaturedHeroStream = {
   cta?: string;
 };
 
-type Slide = { key: string; name: string; heading: string; description: string; image: string; card: string; mobileImage: string; href: string };
-const slides: Slide[] = [
+type HeroSlide = {
+  id: string;
+  category: string;
+  title: string;
+  description: string;
+  background: string;
+  thumbnail: string;
+  href: string;
+  cta: string;
+  imagePosition: string;
+};
+
+// Curated editorial destinations, not a claim that an event is currently broadcasting.
+const SLIDES: HeroSlide[] = [
   {
-    key: "football",
-    name: "UEFA Matchday",
-    heading: "STREAM THE BIGGEST MATCHES",
+    id: "arena",
+    category: "Live Sports Hub",
+    title: "STREAM THE\nBIGGEST MATCHES",
     description: "Live games, upcoming fixtures, highlights and premium matchday coverage across football, cricket, basketball and esports.",
-    image: "/banners/arena-reference-exact.png",
-    card: "/banners/arena-card-football.webp",
-    mobileImage: "/banners/arena-mobile-football.webp",
+    background: "/sports/football.webp",
+    thumbnail: "/banners/arena-card-hub.webp",
+    href: "/upcoming",
+    cta: "Explore Matches",
+    imagePosition: "center center",
+  },
+  {
+    id: "football",
+    category: "Football / Match Centre",
+    title: "UEFA\nMATCHDAY",
+    description: "Big match energy, tournament fixtures, results, and moments worth watching again.",
+    background: "/banners/arena-mobile-football.webp",
+    thumbnail: "/banners/arena-card-football.webp",
     href: "/sports/football",
+    cta: "Explore Football",
+    imagePosition: "center center",
   },
   {
-    key: "cricket",
-    name: "ICC Cricket",
-    heading: "EVERY BALL. EVERY ROAR.",
-    description: "Cricket fixtures, match coverage and replays.",
-    image: "/banners/arena-slide-cricket.webp",
-    card: "/banners/arena-card-cricket.webp",
-    mobileImage: "/banners/arena-mobile-cricket.webp",
+    id: "cricket",
+    category: "Cricket / Match Centre",
+    title: "ICC\nCRICKET",
+    description: "Every ball matters. Follow cricket fixtures, match coverage, scores and highlights.",
+    background: "/banners/arena-mobile-cricket.webp",
+    thumbnail: "/banners/arena-card-cricket.webp",
     href: "/sports/cricket",
+    cta: "Explore Cricket",
+    imagePosition: "center center",
   },
   {
-    key: "basketball",
-    name: "NBA Tonight",
-    heading: "OWN THE COURT.",
-    description: "Basketball scores, fixtures and highlights.",
-    image: "/banners/arena-slide-basketball.webp",
-    card: "/banners/arena-card-basketball.webp",
-    mobileImage: "/banners/arena-mobile-basketball.webp",
+    id: "basketball",
+    category: "Basketball / Match Centre",
+    title: "NBA\nTONIGHT",
+    description: "Courtside intensity, upcoming basketball games, results and standout plays.",
+    background: "/banners/arena-mobile-basketball.webp",
+    thumbnail: "/banners/arena-card-basketball.webp",
     href: "/sports/basketball",
+    cta: "Explore Basketball",
+    imagePosition: "center center",
   },
   {
-    key: "esports",
-    name: "PMGC Finals",
-    heading: "PLAY FOR GLORY.",
-    description: "Competitive gaming and tournament coverage.",
-    image: "/banners/arena-slide-esports.webp",
-    card: "/banners/arena-card-esports.webp",
-    mobileImage: "/banners/arena-mobile-esports.webp",
+    id: "esports",
+    category: "Esports / Tournament Centre",
+    title: "PMGC\nFINALS",
+    description: "Step into the esports arena for tournament updates, match schedules and video highlights.",
+    background: "/banners/arena-mobile-esports.webp",
+    thumbnail: "/banners/arena-card-esports.webp",
     href: "/sports/esports",
+    cta: "Explore Esports",
+    imagePosition: "center center",
   },
 ];
 
-const AUTO_ADVANCE_MS = 8500;
-const region = (left: number, top: number, width: number, height: number) => ({
-  left: `${(left / 1579) * 100}%`,
-  top: `${(top / 828) * 100}%`,
-  width: `${(width / 1579) * 100}%`,
-  height: `${(height / 828) * 100}%`,
-});
+const AUTOPLAY_MS = 6600;
+const ZOOM_MS = 780;
 
-const navItems = [
-  { title: "ArenaLive home", href: "/", rect: [57, 16, 224, 70] },
-  { title: "Home", href: "/", rect: [838, 20, 67, 55] },
-  { title: "Live", href: "/live", rect: [927, 20, 62, 55] },
-  { title: "Fixtures", href: "/upcoming", rect: [999, 20, 105, 55] },
-  { title: "Highlights", href: "/videos", rect: [1110, 20, 120, 55] },
-  { title: "Sports", href: "/sports", rect: [1229, 20, 100, 55] },
-  { title: "Subscribe", href: "/register", rect: [1345, 20, 98, 55] },
-  { title: "Search", href: "/search", rect: [1467, 20, 47, 55] },
-  { title: "Account", href: "/dashboard", rect: [1514, 20, 59, 55] },
-] as const;
+type Zoom = {
+  target: number;
+  from: { left: number; top: number; width: number; height: number };
+  expanding: boolean;
+};
 
-const cardRects = [
-  [636, 297, 231, 401],
-  [876, 297, 227, 401],
-  [1116, 297, 232, 401],
-  [1360, 297, 219, 401],
-] as const;
+const navLinks = [
+  { text: "Home", href: "/" },
+  { text: "Live", href: "/live" },
+  { text: "Fixtures", href: "/upcoming" },
+  { text: "Highlights", href: "/videos" },
+  { text: "Sports", href: "/sports" },
+  { text: "Subscribe", href: "/register" },
+];
 
 export function HomeSportsHero({ featured }: { featured?: FeaturedHeroStream | null }) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
-  const swipeX = useRef<number | null>(null);
-  const count = slides.length;
-  const slide = slides[active] ?? slides[0];
-  const select = (index: number) => setActive((index + count) % count);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [zoom, setZoom] = useState<Zoom | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const heroRef = useRef<HTMLElement>(null);
+  const cardRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  const activeRef = useRef(0);
+  const zoomBusy = useRef(false);
+  const current = SLIDES[active];
+
+  const cancelTimers = useCallback(() => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  }, []);
 
   useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (paused || mq.matches) return;
-    const id = window.setInterval(() => {
-      if (!document.hidden) setActive((value) => (value + 1) % count);
-    }, AUTO_ADVANCE_MS);
-    return () => window.clearInterval(id);
-  }, [paused, active, count]);
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(query.matches);
+    update();
+    query.addEventListener?.("change", update);
+    return () => query.removeEventListener?.("change", update);
+  }, []);
+
+  useEffect(() => () => cancelTimers(), [cancelTimers]);
+
+  const choose = useCallback((rawIndex: number, origin?: HTMLElement | null) => {
+    if (zoomBusy.current) return;
+    const index = (rawIndex + SLIDES.length) % SLIDES.length;
+    if (index === activeRef.current) return;
+
+    const host = heroRef.current;
+    const node = origin ?? cardRefs.current.get(index);
+    if (!host || !node || reducedMotion) {
+      activeRef.current = index;
+      setActive(index);
+      return;
+    }
+
+    const hostRect = host.getBoundingClientRect();
+    const cardRect = node.getBoundingClientRect();
+    zoomBusy.current = true;
+    cancelTimers();
+    setZoom({
+      target: index,
+      expanding: false,
+      from: {
+        left: cardRect.left - hostRect.left,
+        top: cardRect.top - hostRect.top,
+        width: cardRect.width,
+        height: cardRect.height,
+      },
+    });
+
+    // Two RAF ticks guarantee the browser paints the card-sized starting frame.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      setZoom((previous) => previous ? { ...previous, expanding: true } : previous);
+    }));
+    timers.current.push(setTimeout(() => {
+      activeRef.current = index;
+      setActive(index);
+    }, Math.round(ZOOM_MS * .55)));
+    timers.current.push(setTimeout(() => {
+      setZoom(null);
+      zoomBusy.current = false;
+    }, ZOOM_MS));
+  }, [cancelTimers, reducedMotion]);
+
+  useEffect(() => {
+    if (paused || menuOpen || zoom || reducedMotion) return;
+    const id = setTimeout(() => {
+      if (!document.hidden) choose(active + 1);
+    }, AUTOPLAY_MS);
+    return () => clearTimeout(id);
+  }, [active, paused, menuOpen, zoom, reducedMotion, choose]);
+
+  const otherSlides = Array.from({ length: SLIDES.length - 1 }, (_, offset) => {
+    const index = (active + offset + 1) % SLIDES.length;
+    return { slide: SLIDES[index], index };
+  });
+
+  const handleTouchStart = (event: ReactTouchEvent<HTMLElement>) => {
+    const finger = event.touches[0];
+    if (finger) touchStart.current = { x: finger.clientX, y: finger.clientY };
+  };
+  const handleTouchEnd = (event: ReactTouchEvent<HTMLElement>) => {
+    if (!touchStart.current || event.target instanceof Element && event.target.closest(".arena-kinetic-hero__rail")) {
+      touchStart.current = null;
+      return;
+    }
+    const finger = event.changedTouches[0];
+    if (!finger) return;
+    const dx = finger.clientX - touchStart.current.x;
+    const dy = finger.clientY - touchStart.current.y;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      choose(active + (dx < 0 ? 1 : -1));
+    }
+    touchStart.current = null;
+  };
+
+  const zoomStyle = zoom ? {
+    "--zoom-left": `${zoom.from.left}px`,
+    "--zoom-top": `${zoom.from.top}px`,
+    "--zoom-width": `${zoom.from.width}px`,
+    "--zoom-height": `${zoom.from.height}px`,
+    "--zoom-scene": `url("${SLIDES[zoom.target].background}")`,
+    backgroundImage: `url("${SLIDES[zoom.target].thumbnail}")`,
+    backgroundPosition: "center center",
+  } as CSSProperties : undefined;
 
   return (
     <section
-      className="arena-reference-hero"
-      aria-label="Explore sports on ArenaLive"
+      ref={heroRef}
+      className="arena-kinetic-hero"
+      aria-label="ArenaLive sports slider"
+      aria-roledescription="carousel"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
-      onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false); }}
-      onTouchStart={(event) => { swipeX.current = event.touches[0]?.clientX ?? null; }}
-      onTouchEnd={(event) => {
-        if (swipeX.current === null) return;
-        const end = event.changedTouches[0]?.clientX ?? swipeX.current;
-        if (Math.abs(end - swipeX.current) >= 55) select(active + (end < swipeX.current ? 1 : -1));
-        swipeX.current = null;
+      onBlurCapture={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
       }}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
     >
-      {/* On desktop, the exact approved screenshot is the initial state. The hotspot layer
-          makes its baked-in navigation, CTA and slider controls actually functional. */}
-      <div className="arena-reference-hero__desktop">
-        {slides.map((s, index) => (
-          <img
-            key={s.key}
-            src={s.image}
-            width={1579}
-            height={828}
-            alt=""
-            fetchPriority={index === 0 ? "high" : undefined}
-            loading={index === 0 ? "eager" : "lazy"}
-            className={`arena-reference-hero__slide ${active === index ? "is-current" : ""}`}
-          />
-        ))}
-        <nav aria-label="Banner navigation" className="arena-reference-hero__hotspots">
-          {navItems.map((item) => (
-            <Link key={item.title} href={item.href} aria-label={item.title}
-              className="arena-reference-hero__hotspot"
-              style={region(item.rect[0], item.rect[1], item.rect[2], item.rect[3])} />
-          ))}
-        </nav>
-        <Link href="/upcoming" aria-label="Explore matches" className="arena-reference-hero__hotspot"
-          style={region(63, 625, 280, 67)} />
-        <div className="arena-reference-hero__hotspots" role="group" aria-label="Select sport slide">
-          {cardRects.map((rect, index) => (
-            <button key={slides[index].key} type="button"
-              aria-label={`Show ${slides[index].name} slide`}
-              aria-pressed={active === index}
-              onClick={() => select(index)}
-              className={`arena-reference-hero__hotspot arena-reference-hero__card-hotspot ${active === index ? "is-active" : ""}`}
-              style={region(rect[0], rect[1], rect[2], rect[3])} />
-          ))}
-        </div>
-        <button type="button" aria-label="Previous sport" className="arena-reference-hero__hotspot"
-          style={region(657, 729, 69, 68)} onClick={() => select(active - 1)} />
-        <button type="button" aria-label="Next sport" className="arena-reference-hero__hotspot"
-          style={region(742, 729, 69, 68)} onClick={() => select(active + 1)} />
-        <div className="arena-reference-hero__hotspots" role="group" aria-label="Choose slide">
-          {slides.map((s, index) => (
-            <button key={s.key} type="button" aria-label={`Go to slide ${index + 1}: ${s.name}`}
-              aria-current={active === index ? "true" : undefined}
-              onClick={() => select(index)}
-              className="arena-reference-hero__hotspot"
-              style={region(840 + index * 151, 746, 147, 36)} />
-          ))}
-        </div>
-        <span className="sr-only" aria-live="polite">{`Slide ${active + 1} of ${count}: ${slide.heading}`}</span>
+      <div className="arena-kinetic-hero__backgrounds" aria-hidden="true">
+        {SLIDES.map((slide, index) => <div
+          key={slide.id}
+          className={`arena-kinetic-hero__background ${index === active ? "is-active" : ""}`}
+          style={{ backgroundImage: `url("${slide.background}")`, backgroundPosition: slide.imagePosition }}
+        />)}
+      </div>
+      <div className="arena-kinetic-hero__shade" aria-hidden="true" />
+      {zoom && <div aria-hidden="true" className={`arena-kinetic-hero__zoom ${zoom.expanding ? "is-expanding" : ""}`} style={zoomStyle} />}
+
+      <div className="arena-kinetic-hero__top-progress" aria-hidden="true">
+        <span key={active} style={{ animationDuration: `${AUTOPLAY_MS}ms`, animationPlayState: (paused || menuOpen || zoom) ? "paused" : "running" }} />
       </div>
 
-      {/* Responsive version keeps the screenshot's dark/red palette, dramatic imagery,
-          readable headline, red action, and the same four sport cards. */}
-      <div className="arena-reference-hero__mobile">
-        <div className="arena-reference-hero__mobile-photo" aria-hidden="true"
-          style={{ backgroundImage: `linear-gradient(0deg,#07101b 4%,rgba(3,8,17,.36) 70%,rgba(3,8,17,.38)),url('${slide.mobileImage}')` }} />
-        <div className="arena-reference-hero__mobile-content">
-          <div className="arena-reference-hero__mobile-kicker"><span />Live Sports Hub</div>
-          <h1>{slide.heading}</h1>
-          <p>{slide.description}</p>
-          <Link className="arena-reference-hero__mobile-cta" href="/upcoming">
-            <span className="arena-reference-hero__mobile-play" aria-hidden="true">▶</span>
-            Explore Matches
+      <div className="arena-kinetic-hero__inner">
+        <header className="arena-kinetic-hero__header">
+          <Link href="/" className="arena-kinetic-hero__logo" aria-label="ArenaLive home">
+            <img src="/arenalive-mark.svg" width={40} height={40} alt="" />
+            <span>Arena<span>Live</span></span>
           </Link>
-          {featured && <Link href={featured.href} className="arena-reference-hero__mobile-featured">{featured.title} ↗</Link>}
-          <div className="arena-reference-hero__mobile-cards" aria-label="Choose a sport">
-            {slides.map((s, index) => (
-              <button key={s.key} type="button" onClick={() => select(index)}
-                aria-label={`Show ${s.name}`} aria-pressed={active === index}
-                className={active === index ? "is-active" : ""}>
-                <img src={s.card} alt="" loading="lazy" />
-              </button>
-            ))}
+          <nav className={`arena-kinetic-hero__nav ${menuOpen ? "is-open" : ""}`} aria-label="Main navigation">
+            {navLinks.map((item) => <Link key={item.href} href={item.href} aria-current={item.href === "/" ? "page" : undefined} onClick={() => setMenuOpen(false)}>{item.text}</Link>)}
+          </nav>
+          <div className="arena-kinetic-hero__utilities">
+            <Link href="/search" aria-label="Search ArenaLive" className="arena-kinetic-hero__utility">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 5.2 5.2"/></svg>
+            </Link>
+            <Link href="/dashboard" aria-label="My account" className="arena-kinetic-hero__utility">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="7.2" r="3.2"/><path d="M4.5 21v-2.3a7.5 7.5 0 0 1 15 0V21"/></svg>
+            </Link>
+            <button className="arena-kinetic-hero__menu-toggle" type="button" aria-expanded={menuOpen} aria-label={menuOpen ? "Close navigation" : "Open navigation"} onClick={() => setMenuOpen((value) => !value)}>
+              <span/><span/><span/>
+            </button>
           </div>
-          <div className="arena-reference-hero__mobile-bottom">
-            <div className="arena-reference-hero__mobile-arrows">
-              <button type="button" aria-label="Previous slide" onClick={() => select(active - 1)}>‹</button>
-              <button type="button" aria-label="Next slide" onClick={() => select(active + 1)}>›</button>
+        </header>
+
+        <div className="arena-kinetic-hero__main">
+          <div className="arena-kinetic-hero__story" key={current.id}>
+            <div className="arena-kinetic-hero__eyebrow"><i aria-hidden="true" />{current.category}</div>
+            <h1>{current.title.split("\n").map((line, index) => <span key={`${line}-${index}`}>{line}</span>)}</h1>
+            <p>{current.description}</p>
+            <div className="arena-kinetic-hero__actions">
+              <Link href={current.href} className="arena-kinetic-hero__cta"><span className="arena-kinetic-hero__play" aria-hidden="true"><svg viewBox="0 0 20 20"><path fill="currentColor" d="M6 3.9 16.1 10 6 16.1z"/></svg></span><span>{current.cta}</span></Link>
+              {featured && !featured.label.toLowerCase().includes("preview") && <Link href={featured.href} className="arena-kinetic-hero__featured">{featured.cta ?? "Featured stream"} <span aria-hidden="true">↗</span></Link>}
             </div>
-            <div className="arena-reference-hero__mobile-progress" aria-label={`Slide ${active + 1} of ${count}`}>
-              {slides.map((s, index) => <button type="button" key={s.key}
-                aria-label={`Go to slide ${index + 1}`}
-                aria-current={active === index ? "true" : undefined}
-                onClick={() => select(index)} className={active === index ? "is-active" : ""} />)}
-            </div>
-            <strong>{String(active + 1).padStart(2, "0")}</strong>
+          </div>
+
+          <div className="arena-kinetic-hero__rail" key={`rail-${active}`} aria-label="Select a sport">
+            {otherSlides.map(({ slide, index }) => <button
+              key={slide.id}
+              ref={(element) => { if (element) cardRefs.current.set(index, element); else cardRefs.current.delete(index); }}
+              type="button"
+              onClick={(event) => choose(index, event.currentTarget)}
+              className="arena-kinetic-hero__card"
+              aria-label={`Show ${slide.category}: ${slide.title.replace("\n", " ")}`}
+              disabled={Boolean(zoom)}
+            >
+              <img src={slide.thumbnail} alt="" loading="lazy" />
+              <span className="arena-kinetic-hero__card-shine" aria-hidden="true" />
+            </button>)}
           </div>
         </div>
+
+        <div className="arena-kinetic-hero__footer">
+          <div className="arena-kinetic-hero__controls" aria-label="Slider controls">
+            <button type="button" aria-label="Previous slide" disabled={Boolean(zoom)} onClick={() => choose(active - 1)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button>
+            <button type="button" aria-label="Next slide" disabled={Boolean(zoom)} onClick={() => choose(active + 1)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></button>
+          </div>
+          <div className="arena-kinetic-hero__steps" role="group" aria-label="Jump to slide">
+            {SLIDES.map((slide, index) => <button type="button" key={slide.id} onClick={() => choose(index)} disabled={Boolean(zoom)} aria-label={`Slide ${index + 1}: ${slide.category}`} aria-current={active === index ? "true" : undefined} className={active === index ? "is-active" : ""}><span/></button>)}
+          </div>
+          <div className="arena-kinetic-hero__count" aria-label={`Slide ${active + 1} of ${SLIDES.length}`}><strong>{String(active + 1).padStart(2, "0")}</strong><span>/ {String(SLIDES.length).padStart(2, "0")}</span></div>
+        </div>
       </div>
+      <span className="sr-only" aria-live="polite">Now showing {current.category}</span>
     </section>
   );
 }

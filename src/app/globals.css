@@ -427,57 +427,147 @@ body:has(.arena-home-slider) header.sticky .btn-primary { background: #f33148; c
 body:has(.arena-home-slider) header.sticky .btn-primary:hover { background: #d91d37; }
 
 
-/* Exact approved ArenaLive hero composition. All rules scoped to homepage hero. */
-.arena-reference-hero { width: 100%; background: #06101b; color: white; overflow: hidden; isolation: isolate; }
-.arena-reference-hero__desktop { position: relative; width: 100%; aspect-ratio: 1579 / 828; background: #07101c; overflow: hidden; }
-.arena-reference-hero__slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
-.arena-reference-hero__slide.is-current { opacity: 1; }
-.arena-reference-hero__hotspots { position: absolute; inset: 0; pointer-events: none; }
-.arena-reference-hero__hotspot { position: absolute; display: block; margin: 0; padding: 0; appearance: none; border: none; background: transparent; color: transparent; cursor: pointer; pointer-events: auto; font-size: 0; }
-.arena-reference-hero__hotspot:focus-visible { outline: 3px solid #ff5366; outline-offset: -3px; border-radius: 8px; }
-.arena-reference-hero__card-hotspot:not(.is-active):hover { box-shadow: inset 0 0 0 2px rgba(255,255,255,.8); border-radius: 13px; }
-.arena-reference-hero__mobile { display: none; }
-@media (min-width: 1000px) {
-  /* Screenshot already has its exact branded navigation inside the hero.
-     Don't render a second, visually different header above it on homepage. */
-  body:has(.arena-reference-hero) header.sticky { display: none; }
+/* ArenaLive cinematic sports carousel — true DOM slider, no baked screenshot. */
+.arena-kinetic-hero {
+  --arena-hero-red: #f02e42;
+  --arena-hero-white: #fff;
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  min-height: 780px;
+  background: #061322;
+  color: var(--arena-hero-white);
 }
-@media (max-width: 999px) {
-  .arena-reference-hero__desktop { display: none; }
-  .arena-reference-hero__mobile { position: relative; min-height: 635px; display: block; overflow: hidden; background: #07101b; }
-  .arena-reference-hero__mobile-photo { position: absolute; inset: 0 0 24% 0; background-position: center; background-size: cover; opacity: .8; transition: background-image .3s ease; pointer-events: none; }
-  .arena-reference-hero__mobile::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg,rgba(3,8,17,.52),rgba(3,8,17,.1)),linear-gradient(0deg,#07101b 0%,rgba(7,16,27,.1) 75%); }
-  .arena-reference-hero__mobile-content { position: relative; z-index: 1; padding: 92px 24px 33px; max-width: 900px; margin: 0 auto; }
-  .arena-reference-hero__mobile-kicker { display: flex; gap: 12px; align-items: center; font-size: 17px; font-weight: 600; }
-  .arena-reference-hero__mobile-kicker span { width: 35px; height: 4px; background: #f33148; display: block; border-radius: 10px; }
-  .arena-reference-hero__mobile h1 { margin: 20px 0 16px; max-width: 670px; color: white; font: 900 clamp(39px,7.2vw,74px)/.98 Impact,'Arial Narrow',sans-serif; letter-spacing: -.015em; text-transform: uppercase; }
-  .arena-reference-hero__mobile p { font-size: 14px; line-height: 1.7; max-width: 480px; color: #eef2f7; margin: 0 0 22px; }
-  .arena-reference-hero__mobile-cta { display: inline-flex; align-items: center; gap: 17px; border: 1px solid #f33148; border-radius: 999px; background: rgba(3,9,19,.76); padding: 0 20px 0 0; height: 46px; color: white; font-size: 13px; font-weight: 800; }
-  .arena-reference-hero__mobile-play { display: grid; place-items: center; height: 46px; width: 46px; border-radius: 50%; background: #f33148; font-size: 13px; }
-  .arena-reference-hero__mobile-featured { display: block; margin-top: 12px; max-width: 85vw; font-size: 13px; font-weight: 600; color: #fff; text-decoration: underline; }
-  .arena-reference-hero__mobile-cards { display: flex; gap: 12px; margin-top: 35px; overflow: auto; scrollbar-width: none; scroll-snap-type: x mandatory; padding: 4px 2px 8px; }
-  .arena-reference-hero__mobile-cards::-webkit-scrollbar { display:none; }
-  .arena-reference-hero__mobile-cards button { flex: 0 0 152px; height: 230px; border: 1px solid rgba(255,255,255,.45); border-radius: 16px; overflow: hidden; scroll-snap-align: start; background: #152131; cursor: pointer; transition: transform .18s ease,border-color .18s ease; }
-  .arena-reference-hero__mobile-cards button.is-active { border-color: #f33148; }
-  .arena-reference-hero__mobile-cards button:focus-visible { outline: 3px solid #f33148; outline-offset: 3px; }
-  .arena-reference-hero__mobile-cards button img { display: block; height: 100%; width: 100%; object-fit: cover; object-position: center center; }
-  .arena-reference-hero__mobile-bottom { display: flex; align-items: center; gap: 25px; margin-top: 24px; }
-  .arena-reference-hero__mobile-arrows { display: flex; gap: 11px; }
-  .arena-reference-hero__mobile-arrows button { height: 42px; width: 42px; border: 1px solid #a1a8b3; color: white; background: rgba(2,8,17,.25); border-radius: 50%; font-size: 30px; line-height: 0; }
-  .arena-reference-hero__mobile-progress { display: flex; flex: 1; gap: 6px; min-width: 0; }
-  .arena-reference-hero__mobile-progress button { flex: 1; height: 14px; border: 0; background: transparent; position: relative; cursor: pointer; }
-  .arena-reference-hero__mobile-progress button::after { content: ''; position: absolute; inset: 6px 0; height: 2px; background: rgba(255,255,255,.5); }
-  .arena-reference-hero__mobile-progress button.is-active::after { background: #f33148; }
-  .arena-reference-hero__mobile-bottom > strong { font: 900 32px Impact,'Arial Narrow',sans-serif; color: #fff; }
+.arena-kinetic-hero *, .arena-kinetic-hero *::before, .arena-kinetic-hero *::after { box-sizing: border-box; }
+.arena-kinetic-hero a { text-decoration: none; }
+.arena-kinetic-hero button { font: inherit; }
+.arena-kinetic-hero button:focus-visible, .arena-kinetic-hero a:focus-visible { outline: 3px solid #f84961; outline-offset: 4px; }
+.arena-kinetic-hero__backgrounds, .arena-kinetic-hero__background, .arena-kinetic-hero__shade { position: absolute; inset: 0; pointer-events: none; }
+.arena-kinetic-hero__background { background-size: cover; opacity: 0; transform: scale(1.07); transition: opacity 780ms ease, transform 8s ease; will-change: opacity, transform; }
+.arena-kinetic-hero__background.is-active { opacity: 1; transform: scale(1); }
+.arena-kinetic-hero__shade {
+  z-index: 1;
+  background: linear-gradient(90deg,rgba(3,10,19,.83) 0%,rgba(4,12,22,.60) 31%,rgba(5,12,21,.24) 60%,rgba(4,11,23,.34) 100%),linear-gradient(0deg,rgba(2,8,17,.95) 0%,transparent 30%,transparent 68%,rgba(3,10,18,.39) 100%);
 }
-@media (max-width: 480px) {
-  .arena-reference-hero__mobile { min-height: 680px; }
-  .arena-reference-hero__mobile-content { padding: 76px 20px 27px; }
-  .arena-reference-hero__mobile h1 { font-size: clamp(42px,12vw,58px); }
-  .arena-reference-hero__mobile-cards { gap: 10px; }
-  .arena-reference-hero__mobile-cards button { flex-basis: 142px; height: 215px; }
-  .arena-reference-hero__mobile-bottom { gap: 15px; }
+.arena-kinetic-hero__inner { position: relative; z-index: 4; display: flex; flex-direction: column; min-height: 780px; max-width: 1800px; padding: 0 clamp(30px,4.5vw,96px); margin: 0 auto; }
+.arena-kinetic-hero__header { display: flex; align-items: center; justify-content: space-between; gap: 22px; height: 122px; flex-shrink: 0; }
+.arena-kinetic-hero__logo { display: inline-flex; align-items: center; gap: 8px; color: #fff; white-space: nowrap; font-size: clamp(23px,2vw,35px); line-height: 1; font-weight: 850; letter-spacing: -.045em; }
+.arena-kinetic-hero__logo img { width: clamp(30px,2.6vw,42px); height: auto; }
+.arena-kinetic-hero__logo > span > span { color: var(--arena-hero-red); }
+.arena-kinetic-hero__nav { display: flex; align-items: center; justify-content: center; gap: clamp(14px,2.4vw,43px); margin-left: auto; }
+.arena-kinetic-hero__nav a { position: relative; padding: 13px 0; color: rgba(255,255,255,.88); font-size: clamp(10px,.89vw,13px); line-height: 1; text-transform: uppercase; letter-spacing: .045em; font-weight: 800; white-space: nowrap; }
+.arena-kinetic-hero__nav a:hover, .arena-kinetic-hero__nav a[aria-current="page"] { color: #fff; }
+.arena-kinetic-hero__nav a[aria-current="page"]::after, .arena-kinetic-hero__nav a:hover::after { content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 3px; background: var(--arena-hero-red); border-radius: 5px; }
+.arena-kinetic-hero__utilities { display: flex; align-items: center; gap: 15px; padding-left: 19px; border-left: 1px solid rgba(255,255,255,.28); }
+.arena-kinetic-hero__utility { display: inline-grid; place-items: center; color: #fff; width: 25px; height: 30px; }
+.arena-kinetic-hero__utility svg { width: 23px; height: 23px; }
+.arena-kinetic-hero__utility:hover { color: var(--arena-hero-red); }
+.arena-kinetic-hero__menu-toggle { display: none; }
+.arena-kinetic-hero__main { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 60%); align-items: center; flex: 1; gap: 13px; padding: 35px 0 42px; min-height: 545px; }
+.arena-kinetic-hero__story { min-width: 0; align-self: center; padding-bottom: 17px; animation: arena-story-reveal 540ms cubic-bezier(.22,.7,.22,1) both; }
+.arena-kinetic-hero__eyebrow { color: #fff; font-size: clamp(15px,1.4vw,22px); line-height: 1.3; letter-spacing: -.012em; font-weight: 550; }
+.arena-kinetic-hero__eyebrow i { display: block; width: 54px; height: 4px; background: var(--arena-hero-red); border-radius: 4px; margin-bottom: 22px; }
+.arena-kinetic-hero__story h1 { margin: 24px 0 14px; max-width: 650px; font-family: Impact,'Arial Narrow','Roboto Condensed',sans-serif; font-style: italic; font-weight: 900; font-size: clamp(46px,5.4vw,88px); line-height: 1.04; letter-spacing: -.014em; text-transform: uppercase; color: #fff; text-shadow: 0 4px 25px rgba(0,0,0,.16); }
+.arena-kinetic-hero__story h1 span { display: block; white-space: nowrap; transform: scaleX(.84); transform-origin: left center; width: 116%; }
+.arena-kinetic-hero__story p { max-width: 475px; margin: 12px 0 24px; font-size: clamp(13px,1.13vw,17px); line-height: 1.65; font-weight: 450; color: rgba(255,255,255,.87); }
+.arena-kinetic-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.arena-kinetic-hero__cta { display: inline-flex; align-items: center; gap: 15px; min-height: 52px; padding: 0 21px 0 0; border: 1px solid var(--arena-hero-red); border-radius: 99px; background: rgba(3,10,21,.8); color: #fff; font-size: clamp(12px,1vw,15px); font-weight: 750; transition: background .2s ease, transform .2s ease; white-space: nowrap; }
+.arena-kinetic-hero__cta:hover { background: rgba(240,46,66,.2); transform: translateY(-2px); }
+.arena-kinetic-hero__play { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--arena-hero-red); color: white; }
+.arena-kinetic-hero__play svg { width: 18px; height: 18px; margin-left: 2px; }
+.arena-kinetic-hero__featured { color: #fff; font-size: 13px; font-weight: 750; text-decoration: underline !important; text-underline-offset: 5px; }
+.arena-kinetic-hero__rail { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(8px,.85vw,15px); width: 100%; min-width: 0; align-items: stretch; padding-top: 58px; animation: arena-cards-slide 620ms cubic-bezier(.24,.7,.22,1) both; }
+.arena-kinetic-hero__card { display: block; position: relative; height: clamp(252px,27vw,400px); width: 100%; min-width: 0; overflow: hidden; border: 1px solid rgba(255,255,255,.62); background: #081c35; border-radius: 16px; padding: 0; cursor: pointer; box-shadow: 0 14px 32px rgba(0,0,0,.17); transition: border-color .2s, transform .25s, box-shadow .25s; }
+.arena-kinetic-hero__card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; pointer-events: none; transition: transform .55s ease; }
+.arena-kinetic-hero__card:hover { transform: translateY(-8px); border-color: #fff; box-shadow: 0 16px 34px rgba(0,0,0,.3); }
+.arena-kinetic-hero__card:hover img { transform: scale(1.045); }
+.arena-kinetic-hero__card:disabled { cursor: default; }
+.arena-kinetic-hero__card-shine { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(120deg,transparent 30%,rgba(255,255,255,.12) 50%,transparent 70%); transform: translateX(-160%); transition: transform .5s; }
+.arena-kinetic-hero__card:hover .arena-kinetic-hero__card-shine { transform: translateX(160%); }
+.arena-kinetic-hero__footer { display: flex; align-items: center; gap: clamp(13px,1.5vw,25px); padding: 0 0 43px 41%; flex-shrink: 0; }
+.arena-kinetic-hero__controls { display: flex; align-items: center; gap: 12px; }
+.arena-kinetic-hero__controls button { display: grid; place-items: center; flex-shrink: 0; width: 52px; height: 52px; border-radius: 50%; color: #fff; background: rgba(4,12,22,.4); border: 1.4px solid rgba(255,255,255,.58); cursor: pointer; transition: background .2s ease, border-color .2s ease; }
+.arena-kinetic-hero__controls button:hover { background: var(--arena-hero-red); border-color: var(--arena-hero-red); }
+.arena-kinetic-hero__controls button:disabled { opacity: .5; cursor: default; }
+.arena-kinetic-hero__controls svg { width: 20px; height: 20px; }
+.arena-kinetic-hero__steps { display: flex; flex: 1; align-items: center; min-width: 0; gap: 5px; }
+.arena-kinetic-hero__steps button { position: relative; height: 32px; flex: 1; background: transparent; border: 0; padding: 0; cursor: pointer; }
+.arena-kinetic-hero__steps button:before { content:''; position: absolute; width: 100%; left: 0; top: 15px; height: 2px; background: rgba(255,255,255,.38); }
+.arena-kinetic-hero__steps button span { display: block; position: absolute; left: 0; top: 15px; height: 2px; width: 0; background: #fff; }
+.arena-kinetic-hero__steps button.is-active span { width: 100%; background: var(--arena-hero-red); }
+.arena-kinetic-hero__steps button:hover:before { background: rgba(255,255,255,.9); }
+.arena-kinetic-hero__count { flex-shrink: 0; display: flex; align-items: baseline; gap: 7px; color: #fff; font-family: Impact,'Arial Narrow',sans-serif; }
+.arena-kinetic-hero__count strong { font-size: clamp(37px,3.4vw,55px); line-height: 1; font-weight: 900; }
+.arena-kinetic-hero__count span { color: rgba(255,255,255,.7); font-size: 17px; }
+.arena-kinetic-hero__top-progress { position: absolute; top: 0; left: 0; width: 100%; height: 2px; z-index: 9; background: rgba(255,255,255,.15); }
+.arena-kinetic-hero__top-progress span { display: block; width: 0; height: 100%; background: var(--arena-hero-red); animation: arena-top-progress linear forwards; }
+.arena-kinetic-hero__zoom { position: absolute; z-index: 8; pointer-events: none; left: var(--zoom-left); top: var(--zoom-top); width: var(--zoom-width); height: var(--zoom-height); border-radius: 16px; overflow: hidden; background-size: cover; box-shadow: 0 10px 50px rgba(0,0,0,.2); opacity: .93; transition: left .78s cubic-bezier(.2,.75,.2,1),top .78s cubic-bezier(.2,.75,.2,1),width .78s cubic-bezier(.2,.75,.2,1),height .78s cubic-bezier(.2,.75,.2,1),border-radius .78s ease; }
+.arena-kinetic-hero__zoom.is-expanding { left:0; top:0; width:100%; height:100%; border-radius:0; }
+.arena-kinetic-hero__zoom::after { content:""; position:absolute; inset:0; pointer-events:none; background-image:var(--zoom-scene); background-size:cover; background-position:center; opacity:0; transition:opacity .5s ease .14s; }
+.arena-kinetic-hero__zoom.is-expanding::after { opacity:1; }
+@keyframes arena-story-reveal { from { opacity:0; transform:translateY(19px); } to { opacity:1; transform:translateY(0); } }
+@keyframes arena-cards-slide { from { opacity:.32; transform:translateX(90px); } to { opacity:1; transform:translateX(0); } }
+@keyframes arena-top-progress { from { width:0; } to { width:100%; } }
+/* The reference places navigation inside the hero. Hide the duplicate site header on the homepage only. */
+body:has(.arena-kinetic-hero) header.sticky { display:none !important; }
+@media (max-width: 1199px) {
+  .arena-kinetic-hero, .arena-kinetic-hero__inner { min-height: 690px; }
+  .arena-kinetic-hero__header { height: 98px; }
+  .arena-kinetic-hero__main { min-height: 485px; grid-template-columns: 38% minmax(0,62%); padding: 22px 0 32px; }
+  .arena-kinetic-hero__nav { gap: 14px; }
+  .arena-kinetic-hero__story h1 { font-size: clamp(42px,5.3vw,66px); }
+  .arena-kinetic-hero__story p { font-size: 13px; }
+  .arena-kinetic-hero__rail { padding-top: 36px; }
+  .arena-kinetic-hero__card { height: 305px; }
+  .arena-kinetic-hero__footer { padding-left:39%; }
+}
+@media (max-width: 900px) {
+  .arena-kinetic-hero, .arena-kinetic-hero__inner { min-height: 830px; }
+  .arena-kinetic-hero__inner { padding: 0 26px; }
+  .arena-kinetic-hero__header { height: 86px; }
+  .arena-kinetic-hero__nav { display: none; position:absolute; z-index:12; top:78px; left:22px; right:22px; flex-direction:column; align-items:stretch; gap:0; padding:10px 20px; border:1px solid rgba(255,255,255,.23); border-radius:18px; background:rgba(4,13,25,.98); box-shadow:0 12px 30px rgba(0,0,0,.33); }
+  .arena-kinetic-hero__nav.is-open { display:flex; }
+  .arena-kinetic-hero__nav a { padding: 14px 5px; font-size:14px; }
+  .arena-kinetic-hero__nav a[aria-current="page"]::after, .arena-kinetic-hero__nav a:hover::after { right:auto; width:35px; bottom:8px; }
+  .arena-kinetic-hero__menu-toggle { display:flex; flex-direction:column; justify-content:center; gap:5px; width:31px; height:35px; border:none; background:transparent; padding:4px; color:white; }
+  .arena-kinetic-hero__menu-toggle span { height:2px; background:#fff; width:100%; border-radius:5px; }
+  .arena-kinetic-hero__main { grid-template-columns:1fr; gap:23px; min-height: 640px; padding: 60px 0 27px; align-items: start; }
+  .arena-kinetic-hero__story { padding-bottom:0; }
+  .arena-kinetic-hero__story h1 { font-size:clamp(49px,8vw,74px); }
+  .arena-kinetic-hero__story p { max-width:560px; }
+  .arena-kinetic-hero__rail { display:flex; gap:12px; padding-top:0; padding-bottom:10px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .arena-kinetic-hero__rail::-webkit-scrollbar { display:none; }
+  .arena-kinetic-hero__card { flex:0 0 clamp(145px,25vw,185px); height:clamp(235px,32vw,290px); scroll-snap-align:start; }
+  .arena-kinetic-hero__footer { padding: 3px 0 31px; }
+  .arena-kinetic-hero__controls button { width:42px; height:42px; }
+  .arena-kinetic-hero__background { background-position:center center; }
+}
+@media (max-width: 540px) {
+  .arena-kinetic-hero, .arena-kinetic-hero__inner { min-height:760px; }
+  .arena-kinetic-hero__inner { padding:0 20px; }
+  .arena-kinetic-hero__header { height:75px; }
+  .arena-kinetic-hero__logo { font-size:25px; }
+  .arena-kinetic-hero__utilities { gap:10px; padding-left:10px; }
+  .arena-kinetic-hero__utility { width:23px; }
+  .arena-kinetic-hero__main { padding: 49px 0 25px; min-height: 613px; gap:36px; }
+  .arena-kinetic-hero__eyebrow { font-size:15px; }
+  .arena-kinetic-hero__eyebrow i { margin-bottom:12px; }
+  .arena-kinetic-hero__story h1 { margin-top:17px; font-size:clamp(40px,10.2vw,57px); }
+  .arena-kinetic-hero__story p { font-size:12px; line-height:1.6; max-width:370px; }
+  .arena-kinetic-hero__cta { min-height:45px; font-size:12px; }
+  .arena-kinetic-hero__play { height:45px; width:45px; }
+  .arena-kinetic-hero__card { flex-basis: 146px; height:225px; border-radius:12px; }
+  .arena-kinetic-hero__footer { gap:12px; padding-bottom:23px; }
+  .arena-kinetic-hero__controls { gap:7px; }
+  .arena-kinetic-hero__controls button { width:37px; height:37px; }
+  .arena-kinetic-hero__count strong { font-size:35px; }
+  .arena-kinetic-hero__count span { font-size:12px; }
+  .arena-kinetic-hero__shade { background:linear-gradient(90deg,rgba(1,7,17,.84),rgba(1,7,17,.26)),linear-gradient(0deg,rgba(1,7,17,.95) 0%,transparent 63%); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .arena-reference-hero__slide, .arena-reference-hero__mobile-cards button { transition: none; }
+  .arena-kinetic-hero__background, .arena-kinetic-hero__zoom, .arena-kinetic-hero__card,
+  .arena-kinetic-hero__card img, .arena-kinetic-hero__story, .arena-kinetic-hero__rail { animation:none !important; transition:none !important; }
+  .arena-kinetic-hero__top-progress span { animation:none !important; width:100%; }
 }
