@@ -40,7 +40,7 @@ export default async function HomePage() {
         image: hero.thumbnail_url,
         label: hero.isFixture ? "FEATURED STREAM / PREVIEW" : "BROADCASTING NOW / FEATURED",
         cta: hero.isFixture ? "Explore preview" : "Watch live",
-      } : null} />
+      } : null} account={user ? { displayName: user.profile.display_name, avatarUrl: user.profile.avatar_url } : null} />
       <div className="container-page">
       <Section id="live-now" title="Live now" href="/live">
         {live.items.length > 0 ? (

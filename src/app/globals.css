@@ -456,7 +456,7 @@ body:has(.arena-home-slider) header.sticky .btn-primary:hover { background: #1d4
 .arena-kinetic-hero button { font: inherit; }
 .arena-kinetic-hero button:focus-visible, .arena-kinetic-hero a:focus-visible { outline: 3px solid #60a5fa; outline-offset: 4px; }
 .arena-kinetic-hero__backgrounds, .arena-kinetic-hero__background, .arena-kinetic-hero__shade { position: absolute; inset: 0; pointer-events: none; }
-.arena-kinetic-hero__background { background-size: cover; opacity: 0; transform: scale(1.07); transition: opacity 1080ms cubic-bezier(.22,.61,.36,1), transform 9s ease; will-change: opacity, transform; }
+.arena-kinetic-hero__background { background-size: cover; opacity: 0; transform: scale(1.07); transition: opacity 1600ms cubic-bezier(.22,.61,.36,1), transform 11s ease; will-change: opacity, transform; }
 .arena-kinetic-hero__background.is-active { opacity: 1; transform: scale(1); }
 .arena-kinetic-hero__shade {
   z-index: 1;
@@ -474,9 +474,11 @@ body:has(.arena-home-slider) header.sticky .btn-primary:hover { background: #1d4
 .arena-kinetic-hero__utilities { display: flex; align-items: center; gap: 15px; padding-left: 19px; border-left: 1px solid rgba(255,255,255,.28); }
 .arena-kinetic-hero__utility { display: inline-grid; place-items: center; color: #fff; width: 25px; height: 30px; }
 .arena-kinetic-hero__utility svg { width: 23px; height: 23px; }
+.arena-kinetic-hero__utility--avatar { width: 34px; height: 34px; border-radius: 50%; }
+.arena-kinetic-hero__utility--avatar img, .arena-kinetic-hero__utility--avatar > span { max-width: 100%; max-height: 100%; }
 .arena-kinetic-hero__utility:hover { color: var(--arena-hero-blue); }
 .arena-kinetic-hero__menu-toggle { display: none; }
-.arena-kinetic-hero__main { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 60%); align-items: center; flex: 1; gap: 13px; padding: 35px 0 42px; min-height: 545px; }
+.arena-kinetic-hero__main { display: grid; grid-template-columns: minmax(0, 40%) minmax(0, 60%); align-items: center; flex: 1; gap: 13px; padding: 35px 0 22px; min-height: 545px; }
 .arena-kinetic-hero__story { min-width: 0; align-self: center; padding-bottom: 17px; animation: arena-story-reveal 540ms cubic-bezier(.22,.7,.22,1) both; }
 .arena-kinetic-hero__eyebrow { color: #fff; font-size: clamp(15px,1.4vw,22px); line-height: 1.3; letter-spacing: -.012em; font-weight: 550; }
 .arena-kinetic-hero__eyebrow i { display: block; width: 54px; height: 4px; background: var(--arena-hero-blue); border-radius: 4px; margin-bottom: 22px; }
@@ -489,7 +491,7 @@ body:has(.arena-home-slider) header.sticky .btn-primary:hover { background: #1d4
 .arena-kinetic-hero__play { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--arena-hero-blue); color: white; }
 .arena-kinetic-hero__play svg { width: 18px; height: 18px; margin-left: 2px; }
 .arena-kinetic-hero__featured { color: #fff; font-size: 13px; font-weight: 750; text-decoration: underline !important; text-underline-offset: 5px; }
-.arena-kinetic-hero__rail { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(8px,.85vw,15px); width: 100%; min-width: 0; align-items: end; padding-top: 58px; animation: arena-cards-slide 760ms cubic-bezier(.22,.7,.22,1) both; }
+.arena-kinetic-hero__rail { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: clamp(8px,.85vw,15px); width: 100%; min-width: 0; align-items: end; align-self: end; padding-top: 0; animation: arena-cards-slide 760ms cubic-bezier(.22,.7,.22,1) both; }
 .arena-kinetic-hero__card { display: block; position: relative; height: clamp(245px, 21.5vw, 318px); aspect-ratio: auto; width: 100%; min-width: 0; overflow: hidden; border: 1px solid rgba(255,255,255,.62); background: #081c35; border-radius: 16px; padding: 0; cursor: pointer; box-shadow: 0 14px 32px rgba(0,0,0,.17); transition: border-color .2s, transform .25s, box-shadow .25s; }
 .arena-kinetic-hero__card img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; pointer-events: none; transition: transform .55s ease; }
 /* Editable real card titles over clean artwork; never baked into WebP. */
@@ -527,9 +529,10 @@ body:has(.arena-home-slider) header.sticky .btn-primary:hover { background: #1d4
 .arena-kinetic-hero__count { flex-shrink: 0; display: flex; align-items: baseline; gap: 7px; color: #fff; font-family: Impact,'Arial Narrow',sans-serif; }
 .arena-kinetic-hero__count strong { font-size: clamp(37px,3.4vw,55px); line-height: 1; font-weight: 900; }
 .arena-kinetic-hero__count span { color: rgba(255,255,255,.7); font-size: 17px; }
-.arena-kinetic-hero__zoom { position: absolute; z-index: 2; pointer-events: none; left: var(--zoom-left); top: var(--zoom-top); width: var(--zoom-width); height: var(--zoom-height); border-radius: 16px; overflow: hidden; background-size: cover; box-shadow: 0 10px 50px rgba(0,0,0,.2); opacity: .9; transition: left 1.02s cubic-bezier(.16,.68,.18,1),top 1.02s cubic-bezier(.16,.68,.18,1),width 1.02s cubic-bezier(.16,.68,.18,1),height 1.02s cubic-bezier(.16,.68,.18,1),border-radius 1.02s ease; }
+/* Scene expansion must remain BELOW the static dark overlay (z=1) and clickable cards (z=4). */
+.arena-kinetic-hero__zoom { position: absolute; z-index: 0; pointer-events: none; left: var(--zoom-left); top: var(--zoom-top); width: var(--zoom-width); height: var(--zoom-height); border-radius: 16px; overflow: hidden; background-size: cover; box-shadow: 0 10px 50px rgba(0,0,0,.2); opacity: .9; transition: left 1.38s cubic-bezier(.16,.68,.18,1),top 1.38s cubic-bezier(.16,.68,.18,1),width 1.38s cubic-bezier(.16,.68,.18,1),height 1.38s cubic-bezier(.16,.68,.18,1),border-radius 1.38s ease; }
 .arena-kinetic-hero__zoom.is-expanding { left:0; top:0; width:100%; height:100%; border-radius:0; }
-.arena-kinetic-hero__zoom::after { content:""; position:absolute; inset:0; pointer-events:none; background-image:var(--zoom-scene); background-size:cover; background-position:center; opacity:0; transition:opacity .74s cubic-bezier(.2,.6,.3,1) .11s; }
+.arena-kinetic-hero__zoom::after { content:""; position:absolute; inset:0; pointer-events:none; background-image:var(--zoom-scene); background-size:cover; background-position:center; opacity:0; transition:opacity 1.02s cubic-bezier(.2,.6,.3,1) .12s; }
 .arena-kinetic-hero__zoom.is-expanding::after { opacity:1; }
 @keyframes arena-story-reveal { from { opacity:0; transform:translateY(19px); } to { opacity:1; transform:translateY(0); } }
 @keyframes arena-cards-slide { from { opacity:.56; transform:translateX(34px); } to { opacity:1; transform:translateX(0); } }
@@ -539,11 +542,11 @@ body:has(.arena-kinetic-hero) header.sticky { display:none !important; }
 @media (max-width: 1199px) {
   .arena-kinetic-hero, .arena-kinetic-hero__inner { min-height: 690px; }
   .arena-kinetic-hero__header { height: 98px; }
-  .arena-kinetic-hero__main { min-height: 485px; grid-template-columns: 38% minmax(0,62%); padding: 22px 0 32px; }
+  .arena-kinetic-hero__main { min-height: 485px; grid-template-columns: 38% minmax(0,62%); padding: 22px 0 22px; }
   .arena-kinetic-hero__nav { gap: 14px; }
   .arena-kinetic-hero__story h1 { font-size: clamp(42px,5.3vw,66px); }
   .arena-kinetic-hero__story p { font-size: 13px; }
-  .arena-kinetic-hero__rail { padding-top: 36px; }
+  .arena-kinetic-hero__rail { padding-top: 0; }
   .arena-kinetic-hero__card { height: clamp(235px, 24vw, 288px); }
   .arena-kinetic-hero__footer { padding-left:39%; }
 }
@@ -561,7 +564,7 @@ body:has(.arena-kinetic-hero) header.sticky { display:none !important; }
   .arena-kinetic-hero__story { padding-bottom:0; }
   .arena-kinetic-hero__story h1 { font-size:clamp(49px,8vw,74px); }
   .arena-kinetic-hero__story p { max-width:560px; }
-  .arena-kinetic-hero__rail { display:flex; gap:12px; padding-top:0; padding-bottom:10px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .arena-kinetic-hero__rail { display:flex; gap:12px; align-self:stretch; padding-top:0; padding-bottom:10px; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; }
   .arena-kinetic-hero__rail::-webkit-scrollbar { display:none; }
   .arena-kinetic-hero__card { flex:0 0 clamp(145px,25vw,185px); height: 264px; scroll-snap-align:start; }
   .arena-kinetic-hero__footer { padding: 3px 0 31px; }

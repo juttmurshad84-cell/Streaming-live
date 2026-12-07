@@ -1,8 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { Avatar } from "@/components/media";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, TouchEvent as ReactTouchEvent } from "react";
+
+export type HeroAccount = { displayName: string; avatarUrl: string | null };
 
 export type FeaturedHeroStream = {
   title: string;
@@ -90,8 +93,8 @@ const SLIDES: HeroSlide[] = [
   },
 ];
 
-const AUTOPLAY_MS = 6600;
-const ZOOM_MS = 1020;
+const AUTOPLAY_MS = 9800;
+const ZOOM_MS = 1380;
 
 type Zoom = {
   target: number;
@@ -108,7 +111,7 @@ const navLinks = [
   { text: "Subscribe", href: "/register" },
 ];
 
-export function HomeSportsHero({ featured }: { featured?: FeaturedHeroStream | null }) {
+export function HomeSportsHero({ featured, account }: { featured?: FeaturedHeroStream | null; account?: HeroAccount | null }) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -263,8 +266,12 @@ export function HomeSportsHero({ featured }: { featured?: FeaturedHeroStream | n
             <Link href="/search" aria-label="Search ArenaLive" className="arena-kinetic-hero__utility">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 5.2 5.2"/></svg>
             </Link>
-            <Link href="/dashboard" aria-label="My account" className="arena-kinetic-hero__utility">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="7.2" r="3.2"/><path d="M4.5 21v-2.3a7.5 7.5 0 0 1 15 0V21"/></svg>
+            <Link href="/dashboard" aria-label={account ? `${account.displayName}'s account` : "My account"} className={`arena-kinetic-hero__utility${account ? " arena-kinetic-hero__utility--avatar" : ""}`}>
+              {account ? (
+                <Avatar src={account.avatarUrl} name={account.displayName} size={30} />
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="7.2" r="3.2"/><path d="M4.5 21v-2.3a7.5 7.5 0 0 1 15 0V21"/></svg>
+              )}
             </Link>
             <button className="arena-kinetic-hero__menu-toggle" type="button" aria-expanded={menuOpen} aria-label={menuOpen ? "Close navigation" : "Open navigation"} onClick={() => setMenuOpen((value) => !value)}>
               <span/><span/><span/>
