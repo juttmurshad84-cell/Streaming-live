@@ -131,3 +131,48 @@ html[data-theme="light"] .bg-primary\/20 { background-color:rgb(37 99 235 / .1);
 .arena-category-banner .chip { background:rgba(5,17,36,.53); border-color:rgba(255,255,255,.19); color:#f0f7ff; }
 .arena-category-banner .btn-secondary { background:rgba(8,20,40,.6); color:white; border-color:rgba(255,255,255,.24); }
 @media (max-width:640px) { .arena-hero::before { background:linear-gradient(90deg,rgba(4,13,31,.97),rgba(5,19,44,.87)); } .arena-category-banner::after { background:linear-gradient(90deg,rgba(4,13,31,.92),rgba(4,13,31,.7)); } }
+
+
+/* Homepage lower-section recovery. Scoped to Upcoming Matches and Latest Videos.
+   Do not modify the global cards, other pages, or existing color tokens. */
+#upcoming, #latest-videos { min-width: 0; max-width: 100%; }
+#upcoming > *, #latest-videos > * { min-width: 0; }
+.arena-home-fixtures-grid, .arena-home-coverage-grid, .arena-home-video-grid {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.arena-home-fixture-card { min-height: 192px; height: 100%; overflow: hidden; }
+.arena-home-fixture-card > *, .arena-home-fixture-card span { min-width: 0; }
+.arena-home-fixture-card img { max-width: 100%; }
+.arena-home-coverage-card {
+  overflow: hidden;
+  height: 100%;
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+  transition: border-color .18s ease, transform .18s ease;
+}
+.arena-home-coverage-card:hover { border-color: var(--color-accent); transform: translateY(-2px); }
+.arena-home-coverage-card > img { display: block; aspect-ratio: 16/9; width: 100%; height: auto; object-fit: cover; border-radius: 0; }
+.arena-home-coverage-card > h3 { margin: 12px 14px 4px; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.arena-home-coverage-card > time { display: block; margin: 0 14px 14px; }
+.arena-home-video-grid > *, .arena-home-coverage-grid > * { min-width: 0; }
+@media (min-width: 640px) {
+  .arena-home-fixtures-grid, .arena-home-coverage-grid, .arena-home-video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .arena-home-fixtures-grid, .arena-home-coverage-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .arena-home-video-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1280px) {
+  .arena-home-video-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arena-home-coverage-card { transition: none; }
+  .arena-home-coverage-card:hover { transform: none; }
+}

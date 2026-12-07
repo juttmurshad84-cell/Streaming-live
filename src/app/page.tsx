@@ -86,17 +86,17 @@ export default async function HomePage() {
         </Section>
       )}
 
-      <Section id="upcoming" title="Upcoming matches" href="/upcoming">
+      <Section id="upcoming" title="Upcoming matches" href="/upcoming" className="arena-home-bottom-section">
         <HomeUpcomingFixtures hasLocal={upcoming.items.length > 0} />
         {upcoming.items.length ? (
-          <div className="grid gap-4 w-full grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-h-48">{upcoming.items.map((m) => <MatchCard key={m.id} match={m} reminder={{ enabled: Boolean(user), set: reminders.has(m.id) }} />)}</div>
+          <div className="arena-home-fixtures-grid mt-4">{upcoming.items.map((m) => <MatchCard key={m.id} match={m} reminder={{ enabled: Boolean(user), set: reminders.has(m.id) }} />)}</div>
         ) : null}
       </Section>
 
 
-      <Section id="latest-videos" title="Latest videos" href="/videos">
+      <Section id="latest-videos" title="Latest videos" href="/videos" className="arena-home-bottom-section">
         <PmgcCoverage />
-        {videos.items.length > 0 && <div className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{videos.items.map(v=><VideoCard key={v.id} video={v}/>)}</div>}
+        {videos.items.length > 0 && <div className="arena-home-video-grid mt-5">{videos.items.map(v=><VideoCard key={v.id} video={v}/>)}</div>}
       </Section>
 
       {streamers.length > 0 && (
