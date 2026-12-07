@@ -108,6 +108,7 @@ export function HomeSportsHero({ featured }: { featured?: FeaturedHeroStream | n
   const [menuOpen, setMenuOpen] = useState(false);
   const [zoom, setZoom] = useState<Zoom | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [pageHidden, setPageHidden] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
   const cardRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -130,6 +131,15 @@ export function HomeSportsHero({ featured }: { featured?: FeaturedHeroStream | n
   }, []);
 
   useEffect(() => () => cancelTimers(), [cancelTimers]);
+
+  // Keep the timeline paused in background tabs so its visual fill and slide
+  // change never get out of sync when the user returns.
+  useEffect(() => {
+    const update = () => setPageHidden(document.hidden);
+    update();
+    document.addEventListener("visibilitychange", update);
+    return () => document.removeEventListener("visibilitychange", update);
+  }, []);
 
   const choose = useCallback((rawIndex: number, origin?: HTMLElement | null) => {
     if (zoomBusy.current) return;
@@ -173,13 +183,13 @@ export function HomeSportsHero({ featured }: { featured?: FeaturedHeroStream | n
     }, ZOOM_MS));
   }, [cancelTimers, reducedMotion]);
 
-  useEffect(() => {
-    if (paused || menuOpen || zoom || reducedMotion) return;
-    const id = setTimeout(() => {
-      if (!document.hidden) choose(active + 1);
-    }, AUTOPLAY_MS);
-    return () => clearTimeout(id);
-  }, [active, paused, menuOpen, zoom, reducedMotion, choose]);
+  // The five segments are the autoplay clock. Advancing on animationend
+  // means pauses, slide selection and the fill can never drift apart.
+  const timelinePaused = paused || menuOpen || Boolean(zoom) || reducedMotion || pageHidden;
+  const onTimelineComplete = useCallback((index: number) => {
+    if (timelinePaused || index !== activeRef.current) return;
+    choose(index + 1);
+  }, [timelinePaused, choose]);
 
   const otherSlides = Array.from({ length: SLIDES.length - 1 }, (_, offset) => {
     const index = (active + offset + 1) % SLIDES.length;
@@ -221,12 +231,6 @@ export function HomeSportsHero({ featured }: { featured?: FeaturedHeroStream | n
       className="arena-kinetic-hero"
       aria-label="ArenaLive sports slider"
       aria-roledescription="carousel"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocusCapture={() => setPaused(true)}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
-      }}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
@@ -239,10 +243,6 @@ export function HomeSportsHero({ featured }: { featured?: FeaturedHeroStream | n
       </div>
       <div className="arena-kinetic-hero__shade" aria-hidden="true" />
       {zoom && <div aria-hidden="true" className={`arena-kinetic-hero__zoom ${zoom.expanding ? "is-expanding" : ""}`} style={zoomStyle} />}
-
-      <div className="arena-kinetic-hero__top-progress" aria-hidden="true">
-        <span key={active} style={{ animationDuration: `${AUTOPLAY_MS}ms`, animationPlayState: (paused || menuOpen || zoom) ? "paused" : "running" }} />
-      </div>
 
       <div className="arena-kinetic-hero__inner">
         <header className="arena-kinetic-hero__header">
@@ -299,7 +299,33 @@ export function HomeSportsHero({ featured }: { featured?: FeaturedHeroStream | n
             <button type="button" aria-label="Next slide" disabled={Boolean(zoom)} onClick={() => choose(active + 1)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></button>
           </div>
           <div className="arena-kinetic-hero__steps" role="group" aria-label="Jump to slide">
-            {SLIDES.map((slide, index) => <button type="button" key={slide.id} onClick={() => choose(index)} disabled={Boolean(zoom)} aria-label={`Slide ${index + 1}: ${slide.category}`} aria-current={active === index ? "true" : undefined} className={active === index ? "is-active" : ""}><span/></button>)}
+            {SLIDES.map((slide, index) => (
+              <button
+                type="button"
+                key={slide.id}
+                onClick={() => {
+                  if (index === active) setPaused(value => !value);
+                  else { setPaused(false); choose(index); }
+                }}
+                disabled={Boolean(zoom)}
+                aria-label={index === active ? (paused ? "Resume autoplay" : "Pause autoplay") : `Go to slide ${index + 1}: ${slide.category}`}
+                aria-current={active === index ? "step" : undefined}
+                className={index === active ? "is-active" : index < active ? "is-complete" : ""}
+              >
+                <span
+                  key={`${slide.id}-${active}`}
+                  style={index === active ? {
+                    animationDuration: `${AUTOPLAY_MS}ms`,
+                    animationPlayState: timelinePaused ? "paused" : "running",
+                  } : undefined}
+                  onAnimationEnd={index === active ? (event) => {
+                    if (event.target === event.currentTarget && event.animationName === "arena-step-fill") {
+                      onTimelineComplete(index);
+                    }
+                  } : undefined}
+                />
+              </button>
+            ))}
           </div>
           <div className="arena-kinetic-hero__count" aria-label={`Slide ${active + 1} of ${SLIDES.length}`}><strong>{String(active + 1).padStart(2, "0")}</strong><span>/ {String(SLIDES.length).padStart(2, "0")}</span></div>
         </div>
