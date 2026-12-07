@@ -3,7 +3,6 @@ import { signOutAction } from "@/app/actions/auth";
 import { getCurrentUser, hasRole } from "@/lib/auth";
 import { unreadCount } from "@/lib/data/profiles";
 import { Avatar } from "./media";
-import { ThemeToggle } from "./ThemeToggle";
 import { Dropdown, menuItem } from "./Dropdown";
 import { NavActiveLinks } from "./NavActiveLinks";
 import { BellIcon, CameraIcon, MenuIcon, SearchIcon, ShieldIcon } from "./icons";
@@ -33,7 +32,6 @@ export async function Navbar() {
         <div className="arena-global-nav__utilities">
           {streamer && <Link href="/dashboard/go-live" className="arena-global-nav__go-live hidden xl:inline-flex"><CameraIcon width={16} height={16} /> Go live</Link>}
           <Link href="/search" className="arena-global-nav__icon" aria-label="Search"><SearchIcon width={22} height={22} /></Link>
-          <div className="arena-global-nav__theme"><ThemeToggle /></div>
           {user ? (
             <>
               <Link href="/dashboard/notifications" className="arena-global-nav__icon arena-global-nav__notifications" aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}>
@@ -60,7 +58,6 @@ export async function Navbar() {
             <div className="arena-global-nav__mobile-links" role="group"><NavActiveLinks mobile /></div>
             <Link role="menuitem" href="/completed" className="arena-global-nav__mobile-link">Results</Link>
             {!user && <Link role="menuitem" href="/login" className="arena-global-nav__mobile-link">Sign in</Link>}
-            <div className="arena-global-nav__mobile-theme"><span>Appearance</span><ThemeToggle /></div>
           </Dropdown></div>
         </div>
       </div>

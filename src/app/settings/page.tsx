@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/blocks";
 import { StreamerOptIn } from "@/components/StreamerOptIn";
 import { ActionForm, Checkbox, SubmitButton, TextArea, TextField } from "@/components/forms";
 import { ProfileImageEditor } from "@/components/ProfileImageEditor";
+import { ThemeSettings } from "@/components/ThemeToggle";
 import { requireUser, hasRole } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Settings", robots: { index: false } };
@@ -27,6 +28,12 @@ export default async function SettingsPage() {
             <TextArea name="bio" label="Bio" defaultValue={p.bio} rows={3} maxLength={500} />
             <SubmitButton>Save profile</SubmitButton>
           </ActionForm>
+        </section>
+
+        <section className="card p-5 sm:p-6" aria-labelledby="s-appearance">
+          <h2 id="s-appearance" className="mb-2 text-lg font-semibold">Appearance</h2>
+          <p className="mb-4 text-sm text-muted">Choose how ArenaLive looks. Your choice is saved on this device.</p>
+          <ThemeSettings />
         </section>
 
         <section className="card p-5 sm:p-6" aria-labelledby="s-notif">
