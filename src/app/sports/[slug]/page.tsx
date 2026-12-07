@@ -1,4 +1,5 @@
 import { PublicFeedSection } from "@/components/ProviderMatches";
+import { SportmonksCricketBoard } from "@/components/SportmonksCricketBoard";
 import type { Metadata } from "next";
 import { hoursAgoIso } from "@/lib/time";
 import Link from "next/link";
@@ -57,6 +58,7 @@ export default async function SportPage({ params }: Props) {
       </div>
       {(slug === "esports" || slug === "pubg-mobile") && <div className="mt-5"><Link className="btn-primary" href="/pubg-mobile">Open PMGC 2026 — 39 teams, rosters, player stats and qualification →</Link><Pmgc2026 /></div>}
       {leagueKeys.length > 0 && <section className="mt-7 space-y-4"><h2 className="text-xl font-bold">Leagues, standings & teams</h2><p className="text-sm text-muted">Explore verified schedules, reported league tables and club player rosters, subject to data-source coverage.</p><div className="flex flex-wrap gap-2">{leagueKeys.map(k=><Link key={k} className="btn-secondary btn-sm" href={`/leagues/${k}`}>{LEAGUES[k].label} →</Link>)}</div></section>}
+      {slug === "cricket" && <SportmonksCricketBoard />}
       {topLeague && <div className="mt-8 space-y-3"><h2 className="text-xl font-bold">{LEAGUES[topLeague].label} · latest scoreboard</h2><EspnLiveBoard league={topLeague} date={matchDay} initial={sourceGames}/></div>}
       {["cricket","rugby","volleyball","badminton","tennis"].includes(slug) && <LimitedProviderTeamSection sport={slug}/>}
       <Section title="Live now" href={`/live?sport=${slug}`}>

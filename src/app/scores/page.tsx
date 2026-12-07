@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { scoreboard, todayKey, LEAGUES, LEAGUE_KEYS, validLeague } from "@/lib/sports/espn";
 import { EspnLiveBoard } from "@/components/EspnLiveBoard";
 import { PublicFeedSection } from "@/components/ProviderMatches";
+import { SportmonksCricketBoard } from "@/components/SportmonksCricketBoard";
 export const metadata:Metadata={title:"Live Scores, Fixtures & Teams | ArenaLive"};
 export const dynamic="force-dynamic";
 export default async function ScoresPage({searchParams}:{searchParams:Promise<{league?:string;date?:string}>}) {
@@ -19,6 +20,7 @@ export default async function ScoresPage({searchParams}:{searchParams:Promise<{l
   <nav aria-label="Match days" className="flex flex-wrap gap-2">{dates.map(d=><Link key={d.key} href={`/scores?league=${league}&date=${d.key}`} className={d.key===date?"chip border border-accent text-accent":"chip"}>{d.label}</Link>)}</nav>
   <EspnLiveBoard league={league} date={date} initial={events}/>
   <section className="card p-5 text-sm text-muted"><h2 className="font-semibold text-fg">Other sports</h2><p className="mt-2">Cricket, rugby, tennis, volleyball and badminton have additional fixtures from TheSportsDB where available, but no verified free real-time feed for all events. Never mistake a missing score for a 0–0 draw.</p><div className="mt-3 flex flex-wrap gap-2">{["cricket","tennis","rugby","volleyball","badminton"].map(s=><Link key={s} className="chip hover:text-accent" href={`/sports/${s}`}>{s[0].toUpperCase()+s.slice(1)}</Link>)}</div></section>
+  <SportmonksCricketBoard />
   <PublicFeedSection title="Additional reported fixtures · Limited coverage" mode="upcoming" limit={6}/>
  </div>;
 }
