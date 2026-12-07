@@ -1,3 +1,4 @@
+import { InternationalSportsCalendar } from "@/components/InternationalSportsCalendar";
 import { PublicFeedSection } from "@/components/ProviderMatches";
 import { UpcomingLeagueCards } from "@/components/UpcomingLeagueCards";
 import { LEAGUES, validLeague } from "@/lib/sports/espn";
@@ -21,14 +22,10 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
   const reminders = await reminderSet(user?.id ?? null, res.items.map((m) => m.id));
   const league = validLeague(get("league") || "") ? get("league") as keyof typeof LEAGUES : undefined;
   return (
-    <div className="catalogue container-page py-8">
+    <div className="container-page py-8">
       <PageHeader eyebrow="Fixtures" title="Upcoming matches" description="Fixtures from the sports-data feed and events scheduled by streamers. Times are UTC. A fixture appearing here does not mean it will be streamed on ArenaLive." />
-      <div className="catalogue-layout">
-      <aside aria-label="Filters"><h2>Filters</h2>
       <FilterBar action="/upcoming" sports={sports} values={filters} showLanguage={false} />
-      </aside>
-      <div className="catalogue-results">
-
+      <section className="mt-6 space-y-4"><h2 className="text-xl font-bold">International cricket &amp; esports events</h2><InternationalSportsCalendar sport={filters.sport || undefined} /></section>
       {res.items.length ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{res.items.map((m) => <MatchCard key={m.id} match={m} reminder={{ enabled: Boolean(user), set: reminders.has(m.id) }} />)}</div>
       ) : (
@@ -37,8 +34,6 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
       <PublicFeedSection sport={filters.sport || undefined} title="Upcoming across sports" mode="upcoming" limit={36} />
       <UpcomingLeagueCards league={league} sport={filters.sport || undefined} />
       <Pagination page={res.page} total={res.total} pageSize={res.pageSize} basePath="/upcoming" params={filters} />
-      </div>
-      </div>
     </div>
   );
 }

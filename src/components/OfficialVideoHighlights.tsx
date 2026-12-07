@@ -1,33 +1,57 @@
+"use client";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { OFFICIAL_CATEGORIES, OFFICIAL_VIDEOS, type OfficialVideo } from "@/lib/videos/official-catalog";
 
-// Links to rights holders' own public uploads or archive pages (not ripped/rehosted).
-// Dates are the verified publication/event dates as of 3 December 2026.
-const officialVideos = [
-  { id: "w1tTwxwIGP0", title: "PMGC 2026 · Group Red Day 2", sport: "Esports", date: "3 Dec 2026", source: "PUBG MOBILE Esports", href: "https://www.youtube.com/watch?v=w1tTwxwIGP0", artwork: "/sports/pubg-mobile.webp", kind: "Full stream" },
-  { id: "lfmKgnct9Mo", title: "PMGC 2026 · Group Green Day 2", sport: "Esports", date: "30 Nov 2026", source: "PUBG MOBILE", href: "https://www.youtube.com/watch?v=lfmKgnct9Mo", artwork: "/sports/pubg-mobile.webp", kind: "Full stream" },
-  { id: "EVOFXZFZudw", title: "Knicks at Bucks · Full game highlights", sport: "Basketball", date: "2 Dec 2026", source: "NBA", href: "https://www.youtube.com/watch?v=EVOFXZFZudw", artwork: "/sports/basketball.webp", kind: "Highlights" },
-  { id: "QbX3NjG2auE", title: "Kings at Suns · Full game highlights", sport: "Basketball", date: "2 Dec 2026", source: "NBA", href: "https://www.youtube.com/watch?v=QbX3NjG2auE", artwork: "/sports/basketball.webp", kind: "Highlights" },
-  { id: "icc-archive", title: "Cricket match highlights · Official archive", sport: "Cricket", date: "Updated by ICC", source: "International Cricket Council", href: "https://www.icc-cricket.com/videos", artwork: "/sports/cricket.webp", kind: "Official archive" },
-  { id: "fifa-archive", title: "Football match highlights · Official archive", sport: "Football", date: "Updated by FIFA", source: "FIFA", href: "https://www.youtube.com/channel/UCpcTrCXblq78GZrTUTLWeBw/videos", artwork: "/sports/football.webp", kind: "Official archive" },
-];
-
-export function OfficialVideoHighlights() {
-  return (
-    <div className="replay-desk">
-      {officialVideos.map((v, index) => (
-        <Link href={v.href} target="_blank" rel="noopener noreferrer" key={v.id}
-          className={index === 0 ? "replay-lead" : "replay-row"}>
-          <div className="replay-still">
-            <img src={v.id === "w1tTwxwIGP0" ? "/pmgc-coverage/red-day-2.webp" : v.id === "lfmKgnct9Mo" ? "/pmgc-coverage/green-day-2.webp" : v.id.length === 11 ? `https://i.ytimg.com/vi/${v.id}/hqdefault.jpg` : v.artwork} alt="" loading="lazy" />
-          </div>
-          <div className="replay-copy">
-            <small>{v.sport} · {v.kind}</small>
-            <h3>{v.title}</h3>
-            <p>{v.source} · {v.date}</p>
-            {index === 0 && <span>Watch on official source ↗</span>}
-          </div>
-        </Link>
-      ))}
+type Category = typeof OFFICIAL_CATEGORIES[number]["id"];
+export function OfficialVideoHighlights({initialSport="all",limit}:{initialSport?:string;limit?:number}) {
+  const normalizedSport=initialSport==="esports"?"pubg-mobile":initialSport;
+  const defaultCategory=OFFICIAL_CATEGORIES.find(c=>c.id===normalizedSport)?.id??"all";
+  const [category,setCategory]=useState<Category>(defaultCategory);
+  const [playing,setPlaying]=useState<OfficialVideo|null>(null);
+  const visible=useMemo(()=>{
+    const vids=OFFICIAL_VIDEOS.filter(v=>category==="all"||v.sport===category);
+    return limit && category==="all"?vids.slice(0,limit):vids;
+  },[category,limit]);
+  useEffect(()=>{
+    if(!playing) return;
+    const close=(ev:KeyboardEvent)=>{if(ev.key==="Escape")setPlaying(null);};
+    document.addEventListener("keydown",close);
+    return()=>document.removeEventListener("keydown",close);
+  },[playing]);
+  return <section className="mb-7 space-y-4" aria-label="Official sports replay library">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div><h2 className="text-lg font-bold sm:text-xl">Official highlights &amp; replays</h2><p className="mt-1 text-xs text-muted">Watch the official publisher's video player here where embedding is permitted. The video library is a curated selection.</p></div>
+      <span className="chip">{OFFICIAL_VIDEOS.length} official selections</span>
     </div>
-  );
+    <div className="flex flex-wrap gap-2" role="group" aria-label="Filter highlights by sport">
+      {OFFICIAL_CATEGORIES.map(c=><button type="button" key={c.id} onClick={()=>setCategory(c.id)} aria-pressed={category===c.id} className={`rounded-full border px-3 py-2 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${category===c.id?"border-accent bg-accent/15 text-accent":"border-line bg-card text-muted hover:text-accent"}`}>{c.label}</button>)}
+    </div>
+    <div className="grid gap-x-5 gap-y-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      {visible.map(v=><article key={v.id} className="group min-w-0">
+        {v.videoId ?
+          <button type="button" onClick={()=>setPlaying(v)} className="block w-full cursor-pointer text-left" aria-label={`Play ${v.title} on ArenaLive`}>
+            <span className="relative block aspect-video overflow-hidden rounded-2xl border border-line bg-surface">
+              <img src={`https://i.ytimg.com/vi/${v.videoId}/hqdefault.jpg`} onError={ev=>{ev.currentTarget.src=v.artwork;}} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy"/>
+              <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/10"/>
+              <span className="absolute left-1/2 top-1/2 grid h-12 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/60 bg-black/65 text-xl text-white transition group-hover:scale-110">▶</span>
+              <span className="absolute bottom-2 right-2 rounded-md bg-black/80 px-2 py-1 text-[10px] font-bold text-white">{v.kind}</span>
+            </span>
+          </button> :
+          <a href={v.publisherUrl} target="_blank" rel="noopener noreferrer" className="block"><span className="relative block aspect-video overflow-hidden rounded-2xl border border-line bg-surface"><img src={v.artwork} alt="" loading="lazy" className="h-full w-full object-cover"/><span className="absolute bottom-2 right-2 rounded bg-black/80 px-2 py-1 text-[10px] text-white">Official channel ↗</span></span></a>
+        }
+        <h3 className="mt-3 line-clamp-2 text-sm font-semibold leading-snug">{v.title}</h3>
+        <p className="mt-1 text-xs text-muted">{v.publisher} · {v.date} · {OFFICIAL_CATEGORIES.find(c=>c.id===v.sport)?.label}</p>
+        {v.videoId ? <button type="button" className="mt-2 text-xs font-semibold text-accent hover:underline" onClick={()=>setPlaying(v)}>Play on ArenaLive →</button> : <a className="mt-2 inline-block text-xs font-semibold text-accent" href={v.publisherUrl} target="_blank" rel="noopener noreferrer">Browse official videos ↗</a>}
+      </article>)}
+    </div>
+    {limit && category==="all" && <Link href="/videos" className="inline-block text-sm font-semibold text-accent hover:underline">Browse all sports videos →</Link>}
+    {playing?.videoId && <div className="fixed inset-0 z-[999] flex items-center justify-center bg-black/90 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={`Watch ${playing.title}`} onMouseDown={event=>{if(event.target===event.currentTarget)setPlaying(null);}}>
+      <div className="w-full max-w-5xl overflow-hidden rounded-2xl border border-white/20 bg-[#0b1221] shadow-2xl">
+        <div className="flex items-center justify-between gap-3 px-4 py-3 text-white"><h3 className="line-clamp-2 text-sm font-semibold sm:text-base">{playing.title}</h3><button type="button" onClick={()=>setPlaying(null)} autoFocus aria-label="Close player" className="rounded-lg border border-white/30 px-3 py-1.5 text-sm hover:bg-white/15">✕</button></div>
+        <div className="aspect-video w-full bg-black"><iframe key={playing.videoId} title={playing.title} src={`https://www.youtube-nocookie.com/embed/${playing.videoId}?autoplay=1&rel=0`} className="h-full w-full" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /></div>
+        <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-xs text-white/75"><span>Publisher: {playing.publisher}. Playback is controlled by the rights holder; some videos may block embedding.</span><a className="font-semibold text-sky-300 hover:underline" target="_blank" rel="noopener noreferrer" href={playing.publisherUrl}>Open official video if playback is restricted ↗</a></div>
+      </div>
+    </div>}
+  </section>;
 }

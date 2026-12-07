@@ -1,4 +1,6 @@
 import { PmgcCoverage } from "@/components/PmgcCoverage";
+import { InternationalSportsCalendar } from "@/components/InternationalSportsCalendar";
+import { OfficialVideoHighlights } from "@/components/OfficialVideoHighlights";
 import { HomeSportsHero } from "@/components/HomeSportsHero";
 import { HomeUpcomingFixtures } from "@/components/HomeUpcomingFixtures";
 import { LiveSportsHome } from "@/components/LiveSportsHome";
@@ -63,6 +65,8 @@ export default async function HomePage() {
       )}
 
       <Section id="upcoming" title="Upcoming matches" href="/upcoming" className="arena-home-bottom-section">
+        <InternationalSportsCalendar compact />
+        <div className="mt-6"><h3 className="mb-3 text-base font-bold">More fixtures across sports</h3></div>
         <HomeUpcomingFixtures hasLocal={upcoming.items.length > 0} />
         {upcoming.items.length ? (
           <div className="arena-home-fixtures-grid mt-4">{upcoming.items.map((m) => <MatchCard key={m.id} match={m} reminder={{ enabled: Boolean(user), set: reminders.has(m.id) }} />)}</div>
@@ -71,6 +75,8 @@ export default async function HomePage() {
 
 
       <Section id="latest-videos" title="Latest videos" href="/videos" className="arena-home-bottom-section">
+        <OfficialVideoHighlights limit={8} />
+        <h3 className="mb-3 mt-7 text-lg font-bold">PUBG Mobile championship coverage</h3>
         <PmgcCoverage />
         {videos.items.length > 0 && <div className="arena-home-video-grid mt-5">{videos.items.map(v=><VideoCard key={v.id} video={v}/>)}</div>}
       </Section>
