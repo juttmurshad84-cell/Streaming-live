@@ -21,6 +21,13 @@ const aliases: Record<string, string> = {
 // Explicit known cross-border clubs, and common UEFA Champions League clubs.
 // This mapping is *only* for the exact named club, never the host venue.
 const clubCountries: Record<string, string> = {
+  // Verified club locations in the mixed homepage scoreboard. Keep this per-team:
+  // AHL has both US and Canadian clubs, so a league-wide AHL flag would be wrong.
+  "naranjeros de hermosillo":"MX", "cañeros de los mochis":"MX", "caneros de los mochis":"MX",
+  "yaquis de obregón":"MX", "yaquis de obregon":"MX", "yaquis de ciudad obregón":"MX",
+  "algodoneros de guasave":"MX",
+  "dubai capitals":"AE", "sharjah warriorz":"AE", "sharjah warriors":"AE",
+  "coachella valley firebirds":"US", "bakersfield condors":"US",
   "toronto raptors":"CA", "toronto tempo":"CA", "toronto blue jays":"CA", "toronto fc":"CA", "cf montreal":"CA", "cf montréal":"CA", "montreal impact":"CA", "vancouver whitecaps":"CA", "vancouver whitecaps fc":"CA",
   "toronto maple leafs":"CA", "montreal canadiens":"CA", "montréal canadiens":"CA", "vancouver canucks":"CA", "calgary flames":"CA", "edmonton oilers":"CA", "ottawa senators":"CA", "winnipeg jets":"CA",
   "swansea city":"GB", "cardiff city":"GB", "wrexham":"GB",
@@ -37,6 +44,9 @@ const clubCountries: Record<string, string> = {
 };
 
 const leagueCountries: Record<string, string> = {
+  // Only single-country domestic leagues. Do not map AHL (US + Canadian teams).
+  "mexican pacific league":"MX", "liga mexicana del pacífico":"MX", "liga mexicana del pacifico":"MX",
+  "international league t20":"AE", "ilt20":"AE", "dp world ilt20":"AE",
   nba:"US", wnba:"US", ncaab:"US", nfl:"US", nhl:"US", mlb:"US", mls:"US", "usa.1":"US",
   "premier-league":"GB", "eng.1":"GB", "premier league":"GB", "english premier league":"GB", "la-liga":"ES", "esp.1":"ES", "spanish la liga":"ES",
   "serie-a":"IT", "serie a":"IT", "ita.1":"IT", "bundesliga":"DE", "german bundesliga":"DE", "ger.1":"DE", "ligue-1":"FR", "ligue 1":"FR", "fra.1":"FR",

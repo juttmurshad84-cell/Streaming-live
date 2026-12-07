@@ -28,6 +28,28 @@ function ScotlandFlag() {
   </svg>;
 }
 
+/** Small self-contained vector flags: visible on Windows/Linux as well as emoji-capable devices.
+ * Only these verified local leagues need the SVG fallback; other flags keep existing behavior.
+ */
+function MiniVectorFlag({ code }: { code: string | null }) {
+  if (code === "AE") return <svg aria-hidden="true" viewBox="0 0 24 16" className="block h-[12px] w-[18px] rounded-[2px]">
+    <path fill="#00843D" d="M0 0h24v5.34H0z" /><path fill="#fff" d="M0 5.33h24v5.34H0z" />
+    <path fill="#111" d="M0 10.66h24V16H0z" /><path fill="#EE2737" d="M0 0h6V16H0z" />
+  </svg>;
+  if (code === "MX") return <svg aria-hidden="true" viewBox="0 0 24 16" className="block h-[12px] w-[18px] rounded-[2px]">
+    <path fill="#006847" d="M0 0h8v16H0z"/><path fill="#fff" d="M8 0h8v16H8z"/><path fill="#CE1126" d="M16 0h8v16h-8z"/>
+    <ellipse cx="12" cy="9.5" rx="2.4" ry="2.3" fill="none" stroke="#5E7937" strokeWidth=".8"/>
+    <path d="M11.2 6.2c1.6-.5 2.5.8 2.1 2.1l1.1.6-1.6.4-.7 2-1.5-1.1.6-1.6-1.2-.7z" fill="#93683B"/>
+  </svg>;
+  if (code === "US") return <svg aria-hidden="true" viewBox="0 0 24 16" className="block h-[12px] w-[18px] rounded-[2px]">
+    <rect width="24" height="16" fill="#fff" />
+    {Array.from({length:7},(_,i)=><rect key={i} y={i*32/13} width="24" height={16/13} fill="#B31942" />)}
+    <rect width="10.5" height="8.6" fill="#0A3161"/>
+    {Array.from({length:5},(_,row)=>Array.from({length:6},(_,col)=><circle key={`${row}-${col}`} cx={.9+col*1.7} cy={.8+row*1.65} r=".32" fill="#fff"/>))}
+  </svg>;
+  return null;
+}
+
 export function TeamCountryFlag({ country, teamName, league, className = "", hideUnknown = true }: {
   country?: string | null; teamName?: string | null; league?: string | null;
   className?: string; hideUnknown?: boolean;
@@ -45,7 +67,7 @@ export function TeamCountryFlag({ country, teamName, league, className = "", hid
   // Emoji subdivision flag sequence: native flag glyph on compatible systems.
   const welshFlag = "\u{1F3F4}\u{E0067}\u{E0062}\u{E0077}\u{E006C}\u{E0073}\u{E007F}";
   const graphic = isEnglish ? <EnglandFlag /> : isScottish ? <ScotlandFlag />
-    : isWelsh ? welshFlag : flagForCountry(code);
+    : isWelsh ? welshFlag : (code === "AE" || code === "MX" || code === "US") ? <MiniVectorFlag code={code} /> : flagForCountry(code);
   return <span
     className={`inline-flex h-[14px] w-[18px] shrink-0 items-center justify-center align-middle text-[13px] leading-none opacity-85 ${className}`}
     role="img" aria-label={flagTitle ? `Team country: ${flagTitle}` : "Country not verified"}
