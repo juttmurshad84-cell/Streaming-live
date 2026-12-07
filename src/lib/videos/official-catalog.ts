@@ -6,6 +6,8 @@ export type OfficialSport = "pubg-mobile"|"cricket"|"football"|"basketball"|"hoc
 export type OfficialVideo = {
  id:string; title:string; sport:OfficialSport; kind:"Full replay"|"Highlights"|"Official channel";
  publisher:string; date:string; videoId?:string; publisherUrl:string; artwork:string;
+ /** Optional direct MP4 or HLS URL for content ArenaLive is authorized to host/play. */
+ directUrl?: string;
 };
 
 export const OFFICIAL_CATEGORIES:{id:"all"|OfficialSport;label:string}[]=[
