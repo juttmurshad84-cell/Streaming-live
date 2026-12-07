@@ -176,3 +176,308 @@ html[data-theme="light"] .bg-primary\/20 { background-color:rgb(37 99 235 / .1);
   .arena-home-coverage-card { transition: none; }
   .arena-home-coverage-card:hover { transform: none; }
 }
+
+/* ArenaLive homepage — full-bleed cinematic sports slider.
+   Isolated from existing score, video, and dashboard UI. */
+body:has(.arena-home-slider) header.sticky {
+  margin-bottom: -64px;
+  border-color: rgba(255, 255, 255, .14);
+  background: rgba(3, 8, 17, .49);
+  color: #fff;
+  backdrop-filter: blur(15px);
+}
+body:has(.arena-home-slider) header.sticky .text-muted { color: #d6e0ec; }
+body:has(.arena-home-slider) header.sticky .text-accent { color: #ff4056; }
+body:has(.arena-home-slider) header.sticky input {
+  border-color: rgba(255,255,255,.25);
+  background: rgba(4,12,25,.52);
+  color: #fff;
+}
+body:has(.arena-home-slider) header.sticky input::placeholder { color: rgba(255,255,255,.7); }
+
+.arena-home-slider {
+  --arena-red: #f33148;
+  --arena-red-strong: #d91d37;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 660px;
+  background: #07101e;
+  color: #fff;
+}
+.arena-home-slider__backdrops, .arena-home-slider__veil, .arena-home-slider__grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.arena-home-slider__backdrops { z-index: -4; }
+.arena-home-slider__backdrop {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 42%;
+  opacity: 0;
+  filter: saturate(.94) contrast(1.1);
+  transform: scale(1.055);
+  transition: opacity .65s ease, transform 6.5s ease;
+}
+.arena-home-slider__backdrop.is-active { opacity: 1; transform: scale(1); }
+.arena-home-slider__veil {
+  z-index: -3;
+  background:
+    linear-gradient(90deg, rgba(2,7,16,.88) 0%, rgba(3,9,18,.74) 25%, rgba(4,10,19,.31) 57%, rgba(3,7,16,.49) 100%),
+    linear-gradient(0deg, rgba(1,7,17,.97) 0%, rgba(2,7,17,.21) 48%, rgba(2,8,19,.55) 100%);
+}
+.arena-home-slider__grain {
+  z-index: -2;
+  opacity: .45;
+  background: radial-gradient(780px 430px at 68% 44%, rgba(232,36,62,.14), transparent 75%);
+}
+.arena-home-slider__inner {
+  width: min(100%, 1600px);
+  min-height: 660px;
+  margin: 0 auto;
+  padding: 116px clamp(22px,4.4vw,72px) 34px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+}
+.arena-home-slider__topline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .21em;
+}
+.arena-home-slider__signal { display: inline-flex; align-items: center; gap: 12px; color: #fff; }
+.arena-home-slider__signal-mark { display: block; width: 31px; height: 3px; border-radius: 99px; background: var(--arena-red); box-shadow: 0 0 20px rgba(243,49,72,.5); }
+.arena-home-slider__topline-right { color: #d8e0ef; }
+.arena-home-slider__topline-right span { margin: 0 8px; color: var(--arena-red); }
+.arena-home-slider__main {
+  display: grid;
+  grid-template-columns: minmax(300px, .91fr) minmax(0, 1.35fr);
+  align-items: end;
+  gap: clamp(24px,4vw,72px);
+}
+.arena-home-slider__story { min-width: 0; padding-bottom: 14px; animation: arena-story-in .45s ease both; }
+@keyframes arena-story-in { from {opacity:0;transform:translateY(14px)} to {opacity:1;transform:translateY(0)} }
+.arena-home-slider__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+  color: #f3f5fa;
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: .13em;
+}
+.arena-home-slider__eyebrow span { display: inline-block; width: 8px; height: 8px; border: 2px solid var(--arena-red); border-radius: 50%; }
+.arena-home-slider__title {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  font-family: Impact, 'Arial Narrow', 'Franklin Gothic Condensed', sans-serif;
+  font-size: clamp(48px,5.3vw,83px);
+  font-weight: 900;
+  font-stretch: condensed;
+  letter-spacing: -.025em;
+  line-height: .97;
+  text-transform: uppercase;
+  text-shadow: 0 4px 22px rgba(0,0,0,.27);
+}
+.arena-home-slider__title strong { color: white; font-weight: inherit; }
+.arena-home-slider__feature-title { color: #fff; font-size: 14px; font-weight: 800; margin-top: 16px; }
+.arena-home-slider__description { max-width: 440px; margin-top: 19px; color: #d9e1ef; font-size: 14px; line-height: 1.65; }
+.arena-home-slider__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 28px; }
+.arena-home-slider__primary, .arena-home-slider__secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 47px;
+  font-weight: 750;
+  font-size: 13px;
+  text-decoration: none;
+  transition: transform .2s ease, background-color .2s ease, border-color .2s ease;
+}
+.arena-home-slider__primary {
+  color: #fff;
+  padding: 6px 18px 6px 6px;
+  border: 1px solid rgba(249,61,89,.8);
+  border-radius: 999px;
+  background: rgba(4,10,22,.65);
+}
+.arena-home-slider__primary:hover { background: rgba(28,9,20,.9); transform: translateY(-2px); }
+.arena-home-slider__play { display: grid; place-items: center; width: 35px; height: 35px; font-size: 12px; border-radius: 50%; color: white; background: var(--arena-red); box-shadow: 0 5px 18px rgba(242,31,61,.3); }
+.arena-home-slider__secondary { color: #f2f5fb; }
+.arena-home-slider__secondary:hover { color: #fff; transform: translateX(3px); }
+.arena-home-slider__sport-list { display: grid; min-width: 0; grid-template-columns: repeat(4, minmax(0,1fr)); align-items: end; gap: 12px; }
+.arena-home-slider__sport-list.is-five { grid-template-columns: repeat(5,minmax(0,1fr)); }
+.arena-home-slider__sport-card {
+  position: relative;
+  min-width: 0;
+  height: clamp(220px,23vw,310px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-end;
+  padding: 17px 13px 17px;
+  border: 1px solid rgba(255,255,255,.48);
+  border-radius: 15px;
+  background: #102039;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0,0,0,.25);
+  transition: border-color .25s ease, transform .25s ease, box-shadow .25s ease;
+}
+.arena-home-slider__sport-card:hover, .arena-home-slider__sport-card.is-active {
+  transform: translateY(-9px);
+  border-color: rgba(255,255,255,.9);
+  box-shadow: 0 18px 36px rgba(0,0,0,.36), inset 0 0 0 1px rgba(255,255,255,.15);
+}
+.arena-home-slider__sport-card.is-active::after {
+  content: '';
+  position: absolute;
+  z-index: 4;
+  left: 13px;
+  right: 48%;
+  bottom: 13px;
+  height: 3px;
+  border-radius: 99px;
+  background: var(--arena-red);
+}
+.arena-home-slider__sport-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; transition: transform .55s ease; }
+.arena-home-slider__sport-card:hover img { transform: scale(1.08); }
+.arena-home-slider__sport-shade { position: absolute; inset: 0; background: linear-gradient(0deg,rgba(0,6,15,.94) 0%,rgba(0,7,18,.48) 40%,rgba(3,10,25,.2) 100%); }
+.arena-home-slider__sport-top { position: absolute; top: 13px; left: 13px; right: 13px; display: flex; align-items: center; justify-content: space-between; color: rgba(255,255,255,.85); font-size: 11px; font-weight: 750; letter-spacing: .14em; }
+.arena-home-slider__sport-dot { width: 6px; height: 6px; border: 1px solid #fff; border-radius: 50%; }
+.arena-home-slider__sport-card.is-active .arena-home-slider__sport-dot { background: var(--arena-red); border-color: var(--arena-red); }
+.arena-home-slider__sport-name { position: relative; display: block; z-index: 1; font: 900 clamp(21px,1.85vw,30px)/1 Impact,'Arial Narrow',sans-serif; text-transform: uppercase; letter-spacing: -.015em; overflow-wrap: anywhere; }
+.arena-home-slider__sport-cta { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 8px; margin-bottom: 8px; font-size: 9px; font-weight: 800; letter-spacing: .15em; color: #e5ecf6; }
+.arena-home-slider__bottom { display: grid; grid-template-columns: auto minmax(40px,1fr) auto; align-items: center; gap: clamp(16px,3vw,45px); min-width: 0; }
+.arena-home-slider__controls { display: flex; align-items: center; gap: 10px; }
+.arena-home-slider__nav-btn { display: grid; place-items: center; width: 45px; height: 45px; border: 1px solid rgba(255,255,255,.5); border-radius: 50%; color: #fff; background: rgba(9,19,32,.35); cursor: pointer; transition: background .2s ease, transform .2s ease; }
+.arena-home-slider__nav-btn:hover { background: var(--arena-red); border-color: var(--arena-red); transform: translateY(-1px); }
+.arena-home-slider__progress { display: grid; grid-auto-columns: minmax(0,1fr); grid-auto-flow: column; align-items: center; gap: 7px; min-width: 0; }
+.arena-home-slider__progress-step { display: block; position: relative; height: 18px; min-width: 0; border: 0; cursor: pointer; padding: 0; background: transparent; }
+.arena-home-slider__progress-step::before, .arena-home-slider__progress-step > span { position: absolute; left: 0; top: 50%; height: 2px; width: 100%; border-radius: 3px; transform: translateY(-50%); }
+.arena-home-slider__progress-step::before { content: ''; background: rgba(255,255,255,.4); }
+.arena-home-slider__progress-step > span { width: 0; background: var(--arena-red); }
+.arena-home-slider__progress-step > span.is-progressing { animation: arena-slider-progress 7.6s linear forwards; }
+.arena-home-slider__progress-step > span.is-paused { width: 100%; }
+@keyframes arena-slider-progress { from { width: 0; } to { width: 100%; } }
+.arena-home-slider__counter { font: 900 32px/1 Impact,'Arial Narrow',sans-serif; color: #fff; white-space: nowrap; }
+.arena-home-slider__counter small { font: 650 11px/1 var(--font-sans),sans-serif; color: rgba(255,255,255,.65); }
+
+@media (max-width: 1199px) {
+  .arena-home-slider__inner { min-height: 635px; gap: 35px; }
+  .arena-home-slider__main { grid-template-columns: minmax(250px, .82fr) minmax(0,1.18fr); gap: 30px; }
+  .arena-home-slider__sport-list { gap: 9px; }
+  .arena-home-slider__sport-card { padding: 14px 10px; height: 235px; }
+  .arena-home-slider__sport-name { font-size: clamp(18px,1.8vw,24px); }
+  .arena-home-slider__description { font-size: 13px; }
+}
+@media (max-width: 899px) {
+  .arena-home-slider__inner { min-height: 755px; padding-top: 117px; gap: 28px; }
+  .arena-home-slider__main { display: flex; flex-direction: column; align-items: stretch; gap: 30px; }
+  .arena-home-slider__story { max-width: 600px; }
+  .arena-home-slider__title { font-size: clamp(51px,8vw,74px); }
+  .arena-home-slider__sport-list { display: flex; gap: 12px; width: 100%; overflow-x: auto; padding: 12px 3px 6px; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .arena-home-slider__sport-list::-webkit-scrollbar { display:none; }
+  .arena-home-slider__sport-card { flex: 0 0 clamp(160px,27vw,220px); height: 190px; scroll-snap-align: start; }
+  .arena-home-slider__sport-name { font-size: 24px; }
+  .arena-home-slider__sport-card:hover, .arena-home-slider__sport-card.is-active { transform: translateY(-4px); }
+}
+@media (max-width: 639px) {
+  .arena-home-slider__inner { min-height: 720px; padding: 102px 19px 28px; gap: 24px; }
+  .arena-home-slider__topline-right { display: none; }
+  .arena-home-slider__signal { font-size: 9px; letter-spacing: .11em; }
+  .arena-home-slider__main { gap: 21px; }
+  .arena-home-slider__eyebrow { font-size: 10px; margin-bottom: 10px; }
+  .arena-home-slider__title { font-size: clamp(46px,12vw,63px); }
+  .arena-home-slider__description { font-size: 12px; line-height: 1.65; max-width: 330px; }
+  .arena-home-slider__actions { margin-top: 19px; gap: 9px; }
+  .arena-home-slider__primary, .arena-home-slider__secondary { font-size: 12px; min-height: 42px; }
+  .arena-home-slider__sport-card { flex-basis: 155px; height: 172px; border-radius: 13px; }
+  .arena-home-slider__sport-name { font-size: 22px; }
+  .arena-home-slider__sport-cta { font-size: 8px; }
+  .arena-home-slider__bottom { gap: 14px; }
+  .arena-home-slider__nav-btn { width: 39px; height: 39px; }
+  .arena-home-slider__controls { gap: 7px; }
+  .arena-home-slider__counter { font-size: 27px; }
+  .arena-home-slider__veil { background: linear-gradient(90deg,rgba(1,5,13,.89),rgba(1,7,17,.58)), linear-gradient(0deg,#030810 0%,transparent 70%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arena-home-slider__backdrop, .arena-home-slider__sport-card, .arena-home-slider__sport-card img,
+  .arena-home-slider__nav-btn, .arena-home-slider__primary, .arena-home-slider__secondary { transition: none !important; }
+  .arena-home-slider__story { animation: none; }
+  .arena-home-slider__progress-step > span.is-progressing { animation: none; width:100%; }
+}
+
+body:has(.arena-home-slider) header.sticky .btn-primary { background: #f33148; color: #fff; }
+body:has(.arena-home-slider) header.sticky .btn-primary:hover { background: #d91d37; }
+
+
+/* Exact approved ArenaLive hero composition. All rules scoped to homepage hero. */
+.arena-reference-hero { width: 100%; background: #06101b; color: white; overflow: hidden; isolation: isolate; }
+.arena-reference-hero__desktop { position: relative; width: 100%; aspect-ratio: 1579 / 828; background: #07101c; overflow: hidden; }
+.arena-reference-hero__slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; opacity: 0; transition: opacity .5s ease; pointer-events: none; }
+.arena-reference-hero__slide.is-current { opacity: 1; }
+.arena-reference-hero__hotspots { position: absolute; inset: 0; pointer-events: none; }
+.arena-reference-hero__hotspot { position: absolute; display: block; margin: 0; padding: 0; appearance: none; border: none; background: transparent; color: transparent; cursor: pointer; pointer-events: auto; font-size: 0; }
+.arena-reference-hero__hotspot:focus-visible { outline: 3px solid #ff5366; outline-offset: -3px; border-radius: 8px; }
+.arena-reference-hero__card-hotspot:not(.is-active):hover { box-shadow: inset 0 0 0 2px rgba(255,255,255,.8); border-radius: 13px; }
+.arena-reference-hero__mobile { display: none; }
+@media (min-width: 1000px) {
+  /* Screenshot already has its exact branded navigation inside the hero.
+     Don't render a second, visually different header above it on homepage. */
+  body:has(.arena-reference-hero) header.sticky { display: none; }
+}
+@media (max-width: 999px) {
+  .arena-reference-hero__desktop { display: none; }
+  .arena-reference-hero__mobile { position: relative; min-height: 635px; display: block; overflow: hidden; background: #07101b; }
+  .arena-reference-hero__mobile-photo { position: absolute; inset: 0 0 24% 0; background-position: center; background-size: cover; opacity: .8; transition: background-image .3s ease; pointer-events: none; }
+  .arena-reference-hero__mobile::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg,rgba(3,8,17,.52),rgba(3,8,17,.1)),linear-gradient(0deg,#07101b 0%,rgba(7,16,27,.1) 75%); }
+  .arena-reference-hero__mobile-content { position: relative; z-index: 1; padding: 92px 24px 33px; max-width: 900px; margin: 0 auto; }
+  .arena-reference-hero__mobile-kicker { display: flex; gap: 12px; align-items: center; font-size: 17px; font-weight: 600; }
+  .arena-reference-hero__mobile-kicker span { width: 35px; height: 4px; background: #f33148; display: block; border-radius: 10px; }
+  .arena-reference-hero__mobile h1 { margin: 20px 0 16px; max-width: 670px; color: white; font: 900 clamp(39px,7.2vw,74px)/.98 Impact,'Arial Narrow',sans-serif; letter-spacing: -.015em; text-transform: uppercase; }
+  .arena-reference-hero__mobile p { font-size: 14px; line-height: 1.7; max-width: 480px; color: #eef2f7; margin: 0 0 22px; }
+  .arena-reference-hero__mobile-cta { display: inline-flex; align-items: center; gap: 17px; border: 1px solid #f33148; border-radius: 999px; background: rgba(3,9,19,.76); padding: 0 20px 0 0; height: 46px; color: white; font-size: 13px; font-weight: 800; }
+  .arena-reference-hero__mobile-play { display: grid; place-items: center; height: 46px; width: 46px; border-radius: 50%; background: #f33148; font-size: 13px; }
+  .arena-reference-hero__mobile-featured { display: block; margin-top: 12px; max-width: 85vw; font-size: 13px; font-weight: 600; color: #fff; text-decoration: underline; }
+  .arena-reference-hero__mobile-cards { display: flex; gap: 12px; margin-top: 35px; overflow: auto; scrollbar-width: none; scroll-snap-type: x mandatory; padding: 4px 2px 8px; }
+  .arena-reference-hero__mobile-cards::-webkit-scrollbar { display:none; }
+  .arena-reference-hero__mobile-cards button { flex: 0 0 152px; height: 230px; border: 1px solid rgba(255,255,255,.45); border-radius: 16px; overflow: hidden; scroll-snap-align: start; background: #152131; cursor: pointer; transition: transform .18s ease,border-color .18s ease; }
+  .arena-reference-hero__mobile-cards button.is-active { border-color: #f33148; }
+  .arena-reference-hero__mobile-cards button:focus-visible { outline: 3px solid #f33148; outline-offset: 3px; }
+  .arena-reference-hero__mobile-cards button img { display: block; height: 100%; width: 100%; object-fit: cover; object-position: center center; }
+  .arena-reference-hero__mobile-bottom { display: flex; align-items: center; gap: 25px; margin-top: 24px; }
+  .arena-reference-hero__mobile-arrows { display: flex; gap: 11px; }
+  .arena-reference-hero__mobile-arrows button { height: 42px; width: 42px; border: 1px solid #a1a8b3; color: white; background: rgba(2,8,17,.25); border-radius: 50%; font-size: 30px; line-height: 0; }
+  .arena-reference-hero__mobile-progress { display: flex; flex: 1; gap: 6px; min-width: 0; }
+  .arena-reference-hero__mobile-progress button { flex: 1; height: 14px; border: 0; background: transparent; position: relative; cursor: pointer; }
+  .arena-reference-hero__mobile-progress button::after { content: ''; position: absolute; inset: 6px 0; height: 2px; background: rgba(255,255,255,.5); }
+  .arena-reference-hero__mobile-progress button.is-active::after { background: #f33148; }
+  .arena-reference-hero__mobile-bottom > strong { font: 900 32px Impact,'Arial Narrow',sans-serif; color: #fff; }
+}
+@media (max-width: 480px) {
+  .arena-reference-hero__mobile { min-height: 680px; }
+  .arena-reference-hero__mobile-content { padding: 76px 20px 27px; }
+  .arena-reference-hero__mobile h1 { font-size: clamp(42px,12vw,58px); }
+  .arena-reference-hero__mobile-cards { gap: 10px; }
+  .arena-reference-hero__mobile-cards button { flex-basis: 142px; height: 215px; }
+  .arena-reference-hero__mobile-bottom { gap: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arena-reference-hero__slide, .arena-reference-hero__mobile-cards button { transition: none; }
+}
