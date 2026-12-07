@@ -728,3 +728,69 @@ body:has(.arena-kinetic-hero) .arena-global-nav__inner { height:122px; }
 @media (prefers-reduced-motion:reduce) {
   .arena-global-nav__link,.arena-global-nav__icon { transition:none; }
 }
+
+
+/* Account dropdown — polished, self-contained and shared across all pages. */
+.arena-account-menu {
+  --account-fg:#f4f7fc;
+  --account-muted:#9caec6;
+  --account-border:rgba(148,174,210,.16);
+  box-sizing:border-box;
+  width:min(326px,calc(100vw - 24px));
+  min-width:0;
+  padding:0;
+  margin-top:14px;
+  overflow-x:hidden;
+  overflow-y:auto;
+  max-height:min(82vh,610px);
+  border-radius:18px;
+  border:1px solid rgba(132,161,208,.26);
+  background:#0e192b;
+  color:var(--account-fg);
+  box-shadow:0 22px 70px rgba(0,7,22,.5),0 4px 14px rgba(0,0,0,.2);
+  scrollbar-width:thin;
+  scrollbar-color:#33435d transparent;
+  text-transform:none;
+  letter-spacing:normal;
+}
+.arena-account-menu__header {
+  padding:20px 19px 17px;
+  border-bottom:1px solid var(--account-border);
+  background:radial-gradient(300px 160px at 0% -50%,rgba(60,139,255,.31),transparent 78%),linear-gradient(125deg,#172b47,#0f1c30 70%);
+}
+.arena-account-menu__eyebrow {
+  display:block;
+  color:#86baff;
+  font:750 10px/1.25 var(--font-sans);
+  letter-spacing:.15em;
+}
+.arena-account-menu__identity { display:flex;align-items:center;gap:13px;min-width:0;margin-top:13px; }
+.arena-account-menu__avatar { display:inline-grid;flex:0 0 auto;place-items:center;width:52px;height:52px;border-radius:17px;padding:2px;border:1px solid rgba(105,164,253,.5);background:rgba(38,99,235,.18); }
+.arena-account-menu__avatar > img,.arena-account-menu__avatar > span { border-radius:14px; }
+.arena-account-menu__identity-text { display:flex;flex:1;min-width:0;flex-direction:column;gap:4px; }
+.arena-account-menu__identity-text strong { display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:16px;line-height:1.25;font-weight:750;color:#fff; }
+.arena-account-menu__identity-text small { display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;line-height:1.35;color:#a9bfdb; }
+.arena-account-menu__content { padding:15px 13px 13px; }
+.arena-account-menu__dashboard { display:flex;align-items:center;gap:11px;min-height:62px;padding:11px;border:1px solid rgba(90,155,250,.30);border-radius:12px;background:linear-gradient(110deg,rgba(37,99,235,.21),rgba(37,99,235,.08));color:#fff;text-decoration:none;transition:background .18s ease,border-color .18s ease,transform .18s ease; }
+.arena-account-menu__dashboard:hover { background:linear-gradient(110deg,rgba(37,99,235,.36),rgba(37,99,235,.13));border-color:#5394fc; }
+.arena-account-menu__dashboard > svg { flex:0 0 auto;color:#8ab8ff; }
+.arena-account-menu__dashboard-icon { width:38px;height:38px;display:grid;place-items:center;flex:0 0 auto;border-radius:10px;background:rgba(59,130,246,.19);color:#99c4ff; }
+.arena-account-menu__dashboard-copy { display:flex;flex:1;min-width:0;flex-direction:column;gap:4px; }
+.arena-account-menu__dashboard-copy strong { font-size:13px;line-height:1.1;font-weight:750;color:#fff; }
+.arena-account-menu__dashboard-copy small { font-size:10px;line-height:1.3;color:#acc6e9; }
+.arena-account-menu__section-label { margin:19px 6px 10px;color:#849ab8;font-size:10px;line-height:1.2;font-weight:750;letter-spacing:.13em; }
+.arena-account-menu__grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px; }
+.arena-account-menu__tile { display:flex;align-items:center;gap:9px;min-width:0;min-height:51px;padding:11px 9px;border:1px solid rgba(143,170,212,.13);border-radius:11px;background:#142238;color:#dce8f8;text-decoration:none;transition:background .16s ease,border-color .16s ease,color .16s ease; }
+.arena-account-menu__tile svg { flex:0 0 auto;color:#80aeef; }
+.arena-account-menu__tile span { min-width:0;font-size:12px;line-height:1.1;font-weight:650;white-space:nowrap; }
+.arena-account-menu__tile:hover { border-color:rgba(111,168,252,.53);background:#1e3454;color:#fff; }
+.arena-account-menu__admin { display:flex;align-items:center;gap:10px;min-height:43px;margin-top:10px;padding:10px 11px;border-radius:10px;color:#bfd5f4;text-decoration:none;font-size:12px;font-weight:700; }
+.arena-account-menu__admin span { flex:1; }
+.arena-account-menu__admin:hover { background:#1a2d49;color:#fff; }
+.arena-account-menu__footer { padding:10px 13px 12px;border-top:1px solid var(--account-border);background:rgba(2,9,23,.20); }
+.arena-account-menu__footer form { margin:0; }
+.arena-account-menu__signout { display:flex;align-items:center;gap:10px;width:100%;min-height:39px;padding:10px 12px;border:0;border-radius:10px;color:#b5c6dc;background:transparent;text-align:left;font-size:12px;font-weight:700;cursor:pointer;transition:background .16s ease,color .16s ease; }
+.arena-account-menu__signout:hover { background:rgba(59,130,246,.13);color:#fff; }
+.arena-account-menu a:focus-visible,.arena-account-menu button:focus-visible { outline:2px solid #93c5fd;outline-offset:2px; }
+@media (max-width:420px) { .arena-account-menu { max-height:calc(100dvh - 110px); } }
+@media (prefers-reduced-motion:reduce) { .arena-account-menu__dashboard,.arena-account-menu__tile,.arena-account-menu__signout { transition:none; } }
