@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { LiveSportsHome } from "@/components/LiveSportsHome";
 import { EmptyState, PageHeader, Pagination } from "@/components/blocks";
 import { StreamCard } from "@/components/cards";
@@ -15,15 +16,11 @@ export default async function LivePage({ searchParams }: { searchParams: SearchP
   const { get, page } = await readParams(searchParams);
   const filters = { sport: get("sport"), language: get("language"), q: get("q"), sort: get("sort") === "recent" ? ("recent" as const) : ("viewers" as const) };
   const [sports, res] = await Promise.all([listSports(), listPublicStreams({ status: "live", ...filters, page })]);
+  const operatorBroadcast = Boolean(process.env.ARENALIVE_BROADCAST_HLS_URL?.startsWith("https://"));
   return (
-    <div className="catalogue container-page py-8">
-      <PageHeader eyebrow="Live" title="Live now" description="Public streams that are broadcasting right now. Viewer counts are real concurrent viewers measured by ArenaLive." />
-      <div className="catalogue-layout">
-      <aside aria-label="Filters"><h2>Filters</h2>
+    <div className="container-page py-8">
+      <PageHeader eyebrow="Live" title="Live now" description="Public streams that are broadcasting right now. Viewer counts are real concurrent viewers measured by ArenaLive." actions={operatorBroadcast ? <Link href="/live/broadcast" className="btn-primary">ArenaLive broadcast</Link> : undefined} />
       <FilterBar action="/live" sports={sports} values={{ q: filters.q, sport: filters.sport, language: filters.language, sort: filters.sort }} sorts={[{ value: "viewers", label: "Most watched" }, { value: "recent", label: "Recently started" }]} />
-      </aside>
-      <div className="catalogue-results">
-
       {res.items.length ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{res.items.map((s) => <StreamCard key={s.id} stream={s} />)}</div>
       ) : (
@@ -31,8 +28,6 @@ export default async function LivePage({ searchParams }: { searchParams: SearchP
       )}
       <Pagination page={res.page} total={res.total} pageSize={res.pageSize} basePath="/live" params={{ ...filters, sort: get("sort") }} />
       <LiveSportsHome />
-      </div>
-      </div>
     </div>
   );
 }

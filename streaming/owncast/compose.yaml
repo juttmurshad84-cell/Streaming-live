@@ -1,0 +1,31 @@
+# Run this on a separate Docker-capable server, NOT by uploading to Render's
+# Next.js web service. Hosting and outgoing video bandwidth may cost money.
+services:
+  owncast:
+    image: owncast/owncast:latest
+    restart: unless-stopped
+    ports:
+      - "1935:1935"  # OBS ingest; firewall-restrict this to your broadcaster if possible.
+    volumes:
+      - owncast-data:/app/data
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - owncast
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      STREAM_HOST: ${STREAM_HOST:?Set STREAM_HOST in .env}
+      ARENALIVE_ORIGIN: ${ARENALIVE_ORIGIN:-https://arenalive-t6aw.onrender.com}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  owncast-data:
+  caddy-data:
+  caddy-config:

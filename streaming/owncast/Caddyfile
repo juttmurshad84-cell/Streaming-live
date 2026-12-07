@@ -1,0 +1,10 @@
+{$STREAM_HOST} {
+    encode gzip
+    header Access-Control-Allow-Origin "{$ARENALIVE_ORIGIN}"
+    header Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
+    header Access-Control-Allow-Headers "Content-Type, Range"
+    header Vary "Origin"
+    @preflight method OPTIONS
+    respond @preflight 204
+    reverse_proxy owncast:8080
+}
