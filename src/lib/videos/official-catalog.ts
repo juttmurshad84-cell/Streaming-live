@@ -15,7 +15,7 @@ export const OFFICIAL_CATEGORIES:{id:"all"|OfficialSport;label:string}[]=[
 ];
 
 const youTube=(id:string)=>`https://www.youtube.com/watch?v=${id}`;
-export const OFFICIAL_VIDEOS: OfficialVideo[] = [
+const videoCatalog: OfficialVideo[] = [
  {id:"pmgc-red2",title:"PMGC 2026 · Group Red · Day 2 (Full Stream)",sport:"pubg-mobile",kind:"Full replay",publisher:"PUBG MOBILE Esports",date:"2026-12-03",videoId:"w1tTwxwIGP0",publisherUrl:youTube("w1tTwxwIGP0"),artwork:"/sports/pubg-mobile.webp"},
  {id:"nba-lakers-thunder",title:"Lakers at Thunder · Full Game Highlights",sport:"basketball",kind:"Highlights",publisher:"NBA",date:"2026-12-06",videoId:"wSxeehGIQNQ",publisherUrl:youTube("wSxeehGIQNQ"),artwork:"/sports/basketball.webp"},
  {id:"f1-abu-dhabi",title:"2026 Abu Dhabi Grand Prix · Race Highlights",sport:"motorsport",kind:"Highlights",publisher:"FORMULA 1",date:"2026-12-06",videoId:"gYVEQWkpIMA",publisherUrl:youTube("gYVEQWkpIMA"),artwork:"/sports/other.webp"},
@@ -28,4 +28,6 @@ export const OFFICIAL_VIDEOS: OfficialVideo[] = [
  {id:"nba-knicks-bucks",title:"Knicks at Bucks · Full Game Highlights",sport:"basketball",kind:"Highlights",publisher:"NBA",date:"2026-12-02",videoId:"EVOFXZFZudw",publisherUrl:youTube("EVOFXZFZudw"),artwork:"/sports/basketball.webp"},
  {id:"tennis-atp-finals",title:"Zverev vs Shelton · ATP Finals 2026 Highlights",sport:"tennis",kind:"Highlights",publisher:"Tennis TV",date:"2026-11-18",videoId:"7BQvfXHOb28",publisherUrl:youTube("7BQvfXHOb28"),artwork:"/sports/tennis.webp"},
  {id:"bwf-best",title:"Badminton World Championships 2026 · Five Top Matches",sport:"badminton",kind:"Highlights",publisher:"BWF TV",date:"2026-10-07",videoId:"ue6kRUf9boI",publisherUrl:youTube("ue6kRUf9boI"),artwork:"/sports/badminton.webp"},
-].sort((a,b)=>b.date.localeCompare(a.date));
+];
+
+export const OFFICIAL_VIDEOS: OfficialVideo[] = videoCatalog.sort((a,b)=>b.date.localeCompare(a.date));
