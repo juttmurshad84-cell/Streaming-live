@@ -2,7 +2,20 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import type { UpcomingLiveNowMatch } from "@/app/api/live/upcoming/route";
+// Keep client-facing API types here rather than importing from a Next.js route module.
+// The /api/live/upcoming endpoint is implemented in src/app/api/live/upcoming/route.ts.
+type UpcomingLiveNowMatch = {
+  id: string;
+  sport: string;
+  competition: string;
+  home: string;
+  away: string;
+  homeLogo: string | null;
+  awayLogo: string | null;
+  startsAt: string;
+  href: string;
+  source: "ESPN" | "TheSportsDB" | "Sportmonks";
+};
 
 const sportNames: Record<string, string> = {
   football: "Football", "american-football": "American Football", cricket: "Cricket",
