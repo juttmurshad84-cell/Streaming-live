@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Avatar } from "@/components/media";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, TouchEvent as ReactTouchEvent } from "react";
 
@@ -36,7 +37,7 @@ const SLIDES: HeroSlide[] = [
     category: "Live Sports Hub",
     title: "STREAM THE\nBIGGEST MATCHES",
     description: "Live games, upcoming fixtures, highlights and premium matchday coverage across football, cricket, basketball and esports.",
-    background: "/sports/football.webp",
+    background: "/banners/arenalive-hero-poster.webp",
     thumbnail: "/banners/arena-card-hub-clean.webp",
     href: "/upcoming",
     cta: "Explore Matches",
@@ -93,6 +94,8 @@ const SLIDES: HeroSlide[] = [
 ];
 
 const AUTOPLAY_MS = 9800;
+// Keep the ArenaLive intro slide visible long enough for the supplied video to play.
+const VIDEO_SLIDE_MS = 25000;
 const ZOOM_MS = 1380;
 
 type Zoom = {
@@ -101,13 +104,24 @@ type Zoom = {
   expanding: boolean;
 };
 
-export function HomeSportsHero({ featured }: { featured?: FeaturedHeroStream | null; account?: HeroAccount | null }) {
+const navLinks = [
+  { text: "Home", href: "/" },
+  { text: "Live", href: "/live" },
+  { text: "Fixtures", href: "/upcoming" },
+  { text: "Highlights", href: "/videos" },
+  { text: "Sports", href: "/sports" },
+  { text: "Subscribe", href: "/register" },
+];
+
+export function HomeSportsHero({ featured, account }: { featured?: FeaturedHeroStream | null; account?: HeroAccount | null }) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [zoom, setZoom] = useState<Zoom | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [pageHidden, setPageHidden] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
+  const backgroundVideoRef = useRef<HTMLVideoElement>(null);
   const cardRefs = useRef<Map<number, HTMLButtonElement>>(new Map());
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
@@ -138,6 +152,22 @@ export function HomeSportsHero({ featured }: { featured?: FeaturedHeroStream | n
     document.addEventListener("visibilitychange", update);
     return () => document.removeEventListener("visibilitychange", update);
   }, []);
+
+  // Play only on the intro slide. Respect browser motion settings, manual pause,
+  // slide transitions and background tabs; retain the image poster as fallback.
+  useEffect(() => {
+    const video = backgroundVideoRef.current;
+    if (!video) return;
+
+    if (active === 0 && !reducedMotion && !pageHidden && !paused && !menuOpen && !zoom) {
+      void video.play().catch(() => {
+        // Autoplay can be rejected by a browser; poster image remains visible.
+      });
+    } else {
+      video.pause();
+      if (active !== 0) video.currentTime = 0;
+    }
+  }, [active, reducedMotion, pageHidden, paused, menuOpen, zoom]);
 
   const choose = useCallback((rawIndex: number, origin?: HTMLElement | null) => {
     if (zoomBusy.current) return;
@@ -183,7 +213,7 @@ export function HomeSportsHero({ featured }: { featured?: FeaturedHeroStream | n
 
   // The five segments are the autoplay clock. Advancing on animationend
   // means pauses, slide selection and the fill can never drift apart.
-  const timelinePaused = paused || Boolean(zoom) || reducedMotion || pageHidden;
+  const timelinePaused = paused || menuOpen || Boolean(zoom) || reducedMotion || pageHidden;
   const onTimelineComplete = useCallback((index: number) => {
     if (timelinePaused || index !== activeRef.current) return;
     choose(index + 1);
@@ -237,15 +267,61 @@ export function HomeSportsHero({ featured }: { featured?: FeaturedHeroStream | n
           key={slide.id}
           className={`arena-kinetic-hero__background ${index === active ? "is-active" : ""}`}
           style={{ backgroundImage: `url("${slide.background}")`, backgroundPosition: slide.imagePosition }}
-        />)}
+        >
+          {index === 0 && !reducedMotion && (
+            <video
+              ref={backgroundVideoRef}
+              src="/banners/arenalive-hero-video.mp4"
+              poster="/banners/arenalive-hero-poster.webp"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              aria-hidden="true"
+              tabIndex={-1}
+              style={{
+                display: "block",
+                position: "absolute",
+                inset: 0,
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                objectPosition: "center center",
+                pointerEvents: "none",
+              }}
+            />
+          )}
+        </div>)}
       </div>
       <div className="arena-kinetic-hero__shade" aria-hidden="true" />
       {zoom && <div aria-hidden="true" className={`arena-kinetic-hero__zoom ${zoom.expanding ? "is-expanding" : ""}`} style={zoomStyle} />}
 
       <div className="arena-kinetic-hero__inner">
-        {/* Shared navigation is rendered by the root layout on every page.
-            Keep its vertical space here so the hero composition stays unchanged. */}
-        <div className="arena-kinetic-hero__nav-spacer" aria-hidden="true" />
+        <header className="arena-kinetic-hero__header">
+          <Link href="/" className="arena-kinetic-hero__logo" aria-label="ArenaLive home">
+            <img src="/arenalive-mark.svg" width={40} height={40} alt="" />
+            <span>Arena<span>Live</span></span>
+          </Link>
+          <nav className={`arena-kinetic-hero__nav ${menuOpen ? "is-open" : ""}`} aria-label="Main navigation">
+            {navLinks.map((item) => <Link key={item.href} href={item.href} aria-current={item.href === "/" ? "page" : undefined} onClick={() => setMenuOpen(false)}>{item.text}</Link>)}
+          </nav>
+          <div className="arena-kinetic-hero__utilities">
+            <Link href="/search" aria-label="Search ArenaLive" className="arena-kinetic-hero__utility">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 5.2 5.2"/></svg>
+            </Link>
+            <Link href="/dashboard" aria-label={account ? `${account.displayName}'s account` : "My account"} className={`arena-kinetic-hero__utility${account ? " arena-kinetic-hero__utility--avatar" : ""}`}>
+              {account ? (
+                <Avatar src={account.avatarUrl} name={account.displayName} size={30} />
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="7.2" r="3.2"/><path d="M4.5 21v-2.3a7.5 7.5 0 0 1 15 0V21"/></svg>
+              )}
+            </Link>
+            <button className="arena-kinetic-hero__menu-toggle" type="button" aria-expanded={menuOpen} aria-label={menuOpen ? "Close navigation" : "Open navigation"} onClick={() => setMenuOpen((value) => !value)}>
+              <span/><span/><span/>
+            </button>
+          </div>
+        </header>
 
         <div className="arena-kinetic-hero__main">
           <div className="arena-kinetic-hero__story" key={current.id}>
@@ -302,7 +378,7 @@ export function HomeSportsHero({ featured }: { featured?: FeaturedHeroStream | n
                 <span
                   key={`${slide.id}-${active}`}
                   style={index === active ? {
-                    animationDuration: `${AUTOPLAY_MS}ms`,
+                    animationDuration: `${active === 0 ? VIDEO_SLIDE_MS : AUTOPLAY_MS}ms`,
                     animationPlayState: timelinePaused ? "paused" : "running",
                   } : undefined}
                   onAnimationEnd={index === active ? (event) => {
