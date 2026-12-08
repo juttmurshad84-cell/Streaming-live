@@ -6,7 +6,6 @@ import { HomeUpcomingFixtures } from "@/components/HomeUpcomingFixtures";
 import { LiveSportsHome } from "@/components/LiveSportsHome";
 import { WatchOnlyChannels } from "@/components/WatchOnlyChannels";
 import { getOnlineWatchChannels } from "@/lib/live/watch-availability";
-import { AutoDiscoveredLiveMatches } from "@/components/AutoDiscoveredLiveMatches";
 import { SportmonksCricketBoard } from "@/components/SportmonksCricketBoard";
 import { hoursAgoIso } from "@/lib/time";
 import { Section } from "@/components/blocks";
@@ -50,7 +49,6 @@ export default async function HomePage() {
       <div className="container-page">
       <Section id="live-now" title="Live now" href="/live">
         <WatchOnlyChannels channels={watchChannels} compact />
-        <AutoDiscoveredLiveMatches compact />
         <SportmonksCricketBoard compact />
       </Section>
 
